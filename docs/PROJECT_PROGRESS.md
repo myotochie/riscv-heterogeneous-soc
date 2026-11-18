@@ -459,3 +459,21 @@ fichiers courants ; empreinte :
 Manifeste, bilan et journaux : `/tmp/rv64-c-globals-regression/results`.
 Ce préchargement est spécifique à la simulation et ne prouve pas un chargeur
 matériel autonome. Le lot est local et n'a pas fait l'objet d'une CI distante.
+
+## CF-06 — Trace dirigée et modèle séquentiel limité
+
+Le lot globales C est commité localement en `a9224af`. Une nouvelle suite
+observe PC, instruction, écritures GPR et accès mémoire associés aux retraites
+pour le programme C avec globales et un programme assembleur. Un interpréteur
+séquentiel Python indépendant compare les événements ; 105 et 14 retraites
+passent en ciblé. Des contrôles négatifs détectent les altérations et une trace
+tronquée. Il s'agit d'un modèle limité aux instructions de ces programmes, pas
+d'un modèle tiers ni d'une preuve de conformité. Traps, CSR, MRET et contrôles
+externes sont hors périmètre ; les GPR sont explicitement initialisés dans le
+banc. Voir [la vérification](verification/cf06-retirement-trace.md).
+La régression sur snapshot propre termine avec **36 suites PASS, 0 FAIL**
+sous Verilator 5.040. Les 189 sources du manifeste correspondent aux fichiers
+courants ; empreinte :
+`c099d765eb3cf76db16391629598c068b36f8ef1cb15214f7d700b237d88470e`.
+Manifeste, bilan et journaux : `/tmp/rv64-trace-regression/results`. La nouvelle
+suite reste locale et n'a pas été validée par une CI distante.

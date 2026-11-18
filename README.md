@@ -324,3 +324,16 @@ See the [architecture](docs/architecture/cf05-c-globals.md) and
 VERILATOR=/path/to/verilator-5.040/bin/verilator \
   bash verification/scripts/run_c_globals.sh
 ```
+
+## Directed retirement trace comparison
+
+A verification-only trace compares instruction retirement, register writes and
+memory accesses against a small sequential Python model for the C globals and
+an assembly program. This model covers only their instruction subset and is not
+a third-party ISA reference or a full conformance test. See the
+[verification notes](docs/verification/cf06-retirement-trace.md).
+
+```bash
+VERILATOR=/path/to/verilator-5.040/bin/verilator \
+  bash verification/scripts/run_retirement_trace.sh
+```
