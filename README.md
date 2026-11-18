@@ -311,3 +311,16 @@ See [verification notes](docs/verification/cf05-c-smoke.md).
 VERILATOR=/path/to/verilator-5.040/bin/verilator \
   bash verification/scripts/run_c_smoke.sh
 ```
+
+## Freestanding C globals in simulation
+
+A separate demonstration preloads `.data` and `.rodata` into data RAM and
+clears poisoned `.bss` in startup code before calling C. This is a simulation
+loading contract; it does not implement an autonomous hardware boot loader.
+See the [architecture](docs/architecture/cf05-c-globals.md) and
+[verification notes](docs/verification/cf05-c-globals.md).
+
+```bash
+VERILATOR=/path/to/verilator-5.040/bin/verilator \
+  bash verification/scripts/run_c_globals.sh
+```

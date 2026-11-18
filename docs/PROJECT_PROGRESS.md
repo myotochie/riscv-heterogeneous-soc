@@ -442,3 +442,20 @@ sources du manifeste correspondent aux fichiers courants. Empreinte :
 `4980d60236ad2b4e741050c95027e9994b5c97093801fa0d8c948b501caf5a10`.
 Résultats locaux : `/tmp/rv64-c-smoke-regression/results`. Ces travaux ne
 constituent pas une CI distante.
+
+## CF-05 — Variables globales C en simulation
+
+ROM instruction à 0x80000000, RAM basse 4 Kio, données à partir de 0x100,
+zone de pile réservée 0xc00–0xfff : un convertisseur séparé vérifie l'ELF,
+précharge `.data`/`.rodata` dans l'image RAM et remplit le reste avec 0xa5.
+Le startup efface `.bss` puis appelle C. Le programme lit et modifie des
+globales et retourne la signature 42 ; deux contrôles négatifs produisent
+la signature d'erreur 1 si l'effacement `.bss` est neutralisé ou si un
+initialiseur `.data` est corrompu. Trois tests du convertisseur passent.
+La régression complète sur snapshot propre termine avec **35 suites PASS,
+0 FAIL** sous Verilator 5.040. Les 185 sources du manifeste correspondent aux
+fichiers courants ; empreinte :
+`5c237d1edb4c7c352021d947c46c18d5bf7c88bf60c460eabfb807c9310c91dc`.
+Manifeste, bilan et journaux : `/tmp/rv64-c-globals-regression/results`.
+Ce préchargement est spécifique à la simulation et ne prouve pas un chargeur
+matériel autonome. Le lot est local et n'a pas fait l'objet d'une CI distante.
