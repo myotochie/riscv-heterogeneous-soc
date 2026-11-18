@@ -406,3 +406,39 @@ aux fichiers courants. Empreinte :
 `bdd6fade8047f1b300debe5f6c21cdcecdef31742f53317a9914c436ef4bbcb5`.
 Manifeste, bilan et journaux locaux : `/tmp/rv64-word-memory-regression/results`.
 Ces résultats ne sont pas une CI distante. Aucun commit ni push n'a été fait.
+
+## CF-05.2e — Tailles mémoire restantes
+
+Le lot précédent (opérations W et LW/SW) a été commité en `1723b25` sur
+`feat/rv64-program-loader`, sans push. Le travail courant ajoute LB, LBU,
+LH, LHU, LWU, SB et SH : toutes les formes de chargement et de stockage
+entiers de base sont désormais décodées. La taille et l'extension sont
+sélectionnées à partir du funct3 présent en MEM. L'inventaire indique 49 des
+52 formes de base, sans prétention de conformité complète.
+
+La vérification ciblée comprend 39 contrôles mémoire, un programme pipeline
+couvrant les nouvelles formes et huit programmes de fautes dirigés. Les 18
+méthodes de test du filtre ELF et les 11 méthodes de l'inventaire passent.
+La régression complète sur snapshot propre termine avec **33 suites PASS,
+0 FAIL** sous Verilator 5.040 : le groupe unitaire et 32 scripts de
+vérification exécutés en parallèle dans des répertoires séparés. Les 173
+sources du manifeste correspondent aux fichiers courants. Empreinte :
+`b28835e9b94ab84cc5a2ee9ff3054a9680877aff376d16377a07cc95295a8b49`.
+Manifeste, bilan et journaux : `/tmp/rv64-narrow-regression/results`. Ce lot
+reste local et n'a pas fait l'objet d'une CI distante.
+
+## CF-05 — Premier programme C freestanding sur le RTL
+
+Un smoke C limité au code et aux variables automatiques est compilé avec
+GCC RV64I/LP64 à -O0. Le startup initialise la pile à 0x1000, appelle main,
+puis écrit et relit la signature à l'adresse RAM 0. Le filtre ELF texte seul
+valide les instructions ; le linker continue de refuser .data/.rodata/.bss.
+La simulation ciblée passe : pile observée, retour et signature 42, aucun trap
+sur 400 cycles. Elle ne prouve pas l'initialisation des données globales, la
+conformité ABI complète, ni le fonctionnement d'une libc. Commande et limites :
+[cf05-c-smoke](verification/cf05-c-smoke.md). La régression sur snapshot
+propre termine avec **34 suites PASS, 0 FAIL** sous Verilator 5.040 ; les 178
+sources du manifeste correspondent aux fichiers courants. Empreinte :
+`4980d60236ad2b4e741050c95027e9994b5c97093801fa0d8c948b501caf5a10`.
+Résultats locaux : `/tmp/rv64-c-smoke-regression/results`. Ces travaux ne
+constituent pas une CI distante.
