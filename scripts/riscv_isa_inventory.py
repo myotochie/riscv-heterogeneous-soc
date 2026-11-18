@@ -19,7 +19,8 @@ BASE_GROUPS = {
 }
 SUPPORTED_BASE = set(('ADD SUB SLL SLT SLTU XOR SRL SRA OR AND ADDI LD SD '
                       'BEQ BNE BLT BGE BLTU BGEU JAL JALR LUI AUIPC SLTI SLTIU XORI ORI ANDI SLLI SRLI SRAI '
-                      'ADDIW SLLIW SRLIW SRAIW ADDW SUBW SLLW SRLW SRAW LW SW').split())
+                      'ADDIW SLLIW SRLIW SRAIW ADDW SUBW SLLW SRLW SRAW '
+                      'LB LH LW LD LBU LHU LWU SB SH SW SD').split())
 _spec = importlib.util.spec_from_file_location('cf04_image_guard', ROOT/'scripts/elf_to_hex.py')
 _guard = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_guard)
@@ -94,6 +95,9 @@ def matrix():
                     if name in ('LW','SW'):
                         evidence=['verification/unit/word_memory/tb_word_memory.cpp','verification/integration/tb_word_memory_pipeline.cpp']
                         integration='directed word-size memory, pipeline hazards and precise fault tests'
+                    if name in ('LB','LH','LBU','LHU','LWU','SB','SH'):
+                        evidence=['verification/unit/narrow_memory/tb_narrow_memory.cpp','verification/unit/narrow_memory/make_programs.py']
+                        integration='directed memory sizes, sign extension, hazards and fault tests'
                 elif group=='branch':
                     evidence=['verification/unit/decoder/tb_branch_decoder.cpp','verification/integration/tb_branch_matrix.cpp']
                     integration='directed matrix/hazards/collisions'

@@ -188,8 +188,8 @@ module decoder (
             illegal_instr = 1'b0;
         end
 
-        // LW sign-extends a 32-bit word; LD loads a doubleword.
-        if (opcode == 7'b0000011 && (funct3 == 3'b010 || funct3 == 3'b011)) begin
+        // RV64I loads: byte, halfword, word, doubleword and unsigned forms.
+        if (opcode == 7'b0000011 && funct3 != 3'b111) begin
             alu_op        = core_pkg::ALU_ADD;
             reg_write     = 1'b1;
             mem_read      = 1'b1;
@@ -197,8 +197,8 @@ module decoder (
             illegal_instr = 1'b0;
         end
 
-        // SW stores the low word; SD stores a doubleword.
-        if (opcode == 7'b0100011 && (funct3 == 3'b010 || funct3 == 3'b011)) begin
+        // RV64I stores: byte, halfword, word and doubleword.
+        if (opcode == 7'b0100011 && !funct3[2]) begin
             alu_op        = core_pkg::ALU_ADD;
             reg_write     = 1'b0;
             mem_read      = 1'b0;

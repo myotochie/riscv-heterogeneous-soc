@@ -9,6 +9,6 @@ Les fautes conservent leur classification et leur priorité préexistantes :
 si une adresse est à la fois mal alignée et hors limites, la faute d'alignement
 est signalée en premier. Les accès fautifs ne modifient pas la mémoire.
 
-Le filtre ELF et l'inventaire sont alignés avec ces ajouts. LB, LH, LBU,
-LHU, LWU, SB et SH restent non implémentés. La RAM garde ses limites et
+Le filtre ELF et l'inventaire sont alignés avec ces ajouts. À ce jalon, LB, LH, LBU,
+LHU, LWU, SB et SH restaient non implémentés. La RAM garde ses limites et
 l'exécution de C nécessite encore un mapping et un startup définis.

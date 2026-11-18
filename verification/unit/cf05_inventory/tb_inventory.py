@@ -57,7 +57,7 @@ class InventoryTests(unittest.TestCase):
     def test_matrix_complete_and_evidence_files_exist(self):
         rows=isa.matrix()
         self.assertEqual(len(rows),52)
-        self.assertEqual(sum(r['rtl_status']=='present' for r in rows),42)
+        self.assertEqual(sum(r['rtl_status']=='present' for r in rows),49)
         for row in rows:
             self.assertTrue((ROOT/row['rtl_source']).is_file())
             for source in row['test_sources']:self.assertTrue((ROOT/source).is_file())

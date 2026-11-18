@@ -7,7 +7,7 @@ module data_memory #(
 
     input  logic        mem_read,
     input  logic        mem_write,
-    input  logic        word_access,
+    input  logic [2:0]  access_funct3,
 
     input  logic [63:0] address,
     input  logic [63:0] write_data,
@@ -34,13 +34,18 @@ module data_memory #(
     logic address_aligned;
     logic address_in_range;
     logic [ADDR_BITS-1:0] byte_index;
+    logic [3:0] access_bytes;
 
     // Natural alignment and range are checked for the actual access size.
     always_comb begin
-        address_aligned = word_access ? (address[1:0] == 2'b00) : (address[2:0] == 3'b000);
-        address_in_range = word_access ?
-            (MEM_SIZE_BYTES >= 4 && address <= (64'(MEM_SIZE_BYTES) - 64'd4)) :
-            (MEM_SIZE_BYTES >= 8 && address <= (64'(MEM_SIZE_BYTES) - 64'd8));
+        case (access_funct3[1:0])
+            2'b00: begin access_bytes = 4'd1; address_aligned = 1'b1; end
+            2'b01: begin access_bytes = 4'd2; address_aligned = !address[0]; end
+            2'b10: begin access_bytes = 4'd4; address_aligned = address[1:0] == 0; end
+            default: begin access_bytes = 4'd8; address_aligned = address[2:0] == 0; end
+        endcase
+        address_in_range = (64'(MEM_SIZE_BYTES) >= 64'(access_bytes)) &&
+                           (address <= 64'(MEM_SIZE_BYTES) - 64'(access_bytes));
 
         address_valid = address_aligned && address_in_range;
 
@@ -68,10 +73,17 @@ module data_memory #(
                 access_fault = 1'b1;
             end else if (mem_read) begin
                 for (int i = 0; i < 8; i++) begin
-                    if (!word_access || i < 4)
+                    if (i < int'(access_bytes))
                         read_data[i*8 +: 8] = mem[byte_index + ADDR_BITS'(i)];
                 end
-                if (word_access) read_data[63:32] = {32{read_data[31]}};
+                if (!access_funct3[2]) begin
+                    case (access_funct3[1:0])
+                        2'b00: read_data[63:8] = {56{read_data[7]}};
+                        2'b01: read_data[63:16] = {48{read_data[15]}};
+                        2'b10: read_data[63:32] = {32{read_data[31]}};
+                        default: begin end
+                    endcase
+                end
             end
         end
     end
@@ -80,7 +92,7 @@ module data_memory #(
     always_ff @(posedge clk) begin
         if (!reset && mem_write && address_valid) begin
             for (int i = 0; i < 8; i++) begin
-                if (!word_access || i < 4)
+                if (i < int'(access_bytes))
                     mem[byte_index + ADDR_BITS'(i)] <= write_data[i*8 +: 8];
             end
         end

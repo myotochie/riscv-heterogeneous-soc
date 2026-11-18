@@ -144,20 +144,21 @@ class ElfTests(unittest.TestCase):
                 with self.assertRaisesRegex(loader.ImageError,'unsupported instruction'):
                     loader.convert(self.change(self.payload,'I',word))
 
-    def test_lw_sw_accepted_other_memory_sizes_rejected(self):
-        for word in [0x00012503, 0x00a12223]:
+    def test_memory_sizes_and_reserved_encodings(self):
+        for word in [0x00010503,0x00011503,0x00012503,0x00013503,
+                     0x00014503,0x00015503,0x00016503,
+                     0x00a10223,0x00a11223,0x00a12223,0x00a13223]:
             with self.subTest(word=hex(word)):
                 loader.convert(self.change(self.payload,'I',word))
-        for word in [0x00010503, 0x00011503, 0x00014503, 0x00016503,
-                     0x00a10223, 0x00a11223]:
+        for word in [0x00017503,0x00a14223,0x00a15223,0x00a16223,0x00a17223]:
             with self.subTest(word=hex(word)):
                 with self.assertRaisesRegex(loader.ImageError,'unsupported instruction'):
                     loader.convert(self.change(self.payload,'I',word))
 
     def test_unsupported_instructions(self):
-        # MUL, compressed halfwords, LB, ECALL and malformed JALR.
+        # MUL, compressed halfwords, reserved load, ECALL and malformed JALR.
         for word in [0x025282b3,
-                     0x00010001,0x00010503,0x00000073,0x00009067,0xffffffff]:
+                     0x00010001,0x00017503,0x00000073,0x00009067,0xffffffff]:
             with self.subTest(word=hex(word)):
                 with self.assertRaisesRegex(loader.ImageError,'unsupported instruction'):
                     loader.convert(self.change(self.payload,'I',word))
