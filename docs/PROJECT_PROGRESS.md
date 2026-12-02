@@ -22,9 +22,13 @@ d'un PASS Verilator.
 | CF-04.3/4 : chaîne assembleur/ELF | Publié et intégré dans main, CI réussie | 6beccd1 |
 | CF-05.1 : GCC et matrice ISA | Fusionné dans main ; CI réussie | d0b0a97, correctif 6b38e8a ; workflow main 43932603325 |
 | CF-05.2a : LUI/AUIPC | Fusionné dans main, CI réussie ; 29 suites locales PASS | dfa4ce4 ; CI main 43947114463 |
-| CF-05.2b : huit opérations immédiates | Validé localement : 30 suites PASS, 0 FAIL ; 14 exécutions OP-IMM | Modifications non commitées |
-| CF-05.2 suite–5 : ISA, ABI, startup et C exécuté | Futur ; plan à valider après mesures | Aucun |
-| CF-06 : trace et comparaison référence | Futur | Aucun |
+| CF-05.2b : huit opérations immédiates | Fusionné dans main ; 30 suites locales PASS | fba48fa |
+| CF-05.2c/d : opérations W et LW/SW | Fusionné dans main ; 32 suites locales PASS | 1723b25 |
+| CF-05.2e : tailles mémoire restantes | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 | 5d8f45e |
+| CF-05 : smoke C freestanding | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 | 9773823 |
+| CF-05 : globales C (préchargement simulation) | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 | a9224af |
+| CF-06 : trace de retraite et modèle séquentiel limité | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 ; CI distante non vérifiée | 2fe7d10 ; [preuve](verification/preuves/2026-12-01-regression-2fe7d10.md) |
+| ABI complète, libc, extension M | Futur ; à évaluer après mesures | Aucun |
 | CF-07 : multicœur et intégrations | Futur | Aucun |
 
 ## Revue corrective CF-03 autorisée
@@ -107,11 +111,16 @@ commit final incluant ce déclenchement.
 
 ## Prochains jalons
 
-1. Revoir le lot CF-05.2b, validé par la régression finale de 30 suites.
-2. Attendre les accords distincts de commit, push et fusion du lot immédiat.
+Mis à jour le 2026-12-01 ; l'historique des interventions est dans
+[JOURNAL_MODIFICATIONS](JOURNAL_MODIFICATIONS.md).
+
+1. Vérifier la CI distante de la PR `feat/rv64-program-loader` → `main`
+   (CF-05.2e à CF-06), puis la fusionner.
+2. Décider du sort de `stash@{0}` (WIP CSR sur `feat/rv64-machine-csr`).
 3. Proposer le lot ISA suivant à partir des besoins GCC mesurés, avec tests
    de forwarding, annulation, x0 et limites avant implémentation.
-4. Définir mapping, origine des initialiseurs, ABI/pile et startup avant C exécuté.
+4. Étendre la comparaison de trace CF-06 aux traps, CSR et MRET, aujourd'hui
+   hors périmètre.
 5. Évaluer un runtime logiciel compatible avant toute décision d'ajouter M.
 
 ## Publication CF-03 : incident de démarrage CI
