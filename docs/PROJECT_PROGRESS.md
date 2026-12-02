@@ -22,9 +22,13 @@ d'un PASS Verilator.
 | CF-04.3/4 : chaîne assembleur/ELF | Publié et intégré dans main, CI réussie | 6beccd1 |
 | CF-05.1 : GCC et matrice ISA | Fusionné dans main ; CI réussie | d0b0a97, correctif 6b38e8a ; workflow main 43932603325 |
 | CF-05.2a : LUI/AUIPC | Fusionné dans main, CI réussie ; 29 suites locales PASS | dfa4ce4 ; CI main 43947114463 |
-| CF-05.2b : huit opérations immédiates | Validé localement : 30 suites PASS, 0 FAIL ; 14 exécutions OP-IMM | Modifications non commitées |
-| CF-05.2 suite–5 : ISA, ABI, startup et C exécuté | Futur ; plan à valider après mesures | Aucun |
-| CF-06 : trace et comparaison référence | Futur | Aucun |
+| CF-05.2b : huit opérations immédiates | Fusionné dans main ; 30 suites locales PASS | fba48fa |
+| CF-05.2c/d : opérations W et LW/SW | Fusionné dans main ; 32 suites locales PASS | 1723b25 |
+| CF-05.2e : tailles mémoire restantes | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 | 5d8f45e |
+| CF-05 : smoke C freestanding | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 | 9773823 |
+| CF-05 : globales C (préchargement simulation) | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 | a9224af |
+| CF-06 : trace de retraite et modèle séquentiel limité | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 ; CI distante non vérifiée | 2fe7d10 ; [preuve](verification/preuves/2026-12-01-regression-2fe7d10.md) |
+| ABI complète, libc, extension M | Futur ; à évaluer après mesures | Aucun |
 | CF-07 : multicœur et intégrations | Futur | Aucun |
 
 ## Revue corrective CF-03 autorisée
@@ -107,11 +111,16 @@ commit final incluant ce déclenchement.
 
 ## Prochains jalons
 
-1. Revoir le lot CF-05.2b, validé par la régression finale de 30 suites.
-2. Attendre les accords distincts de commit, push et fusion du lot immédiat.
+Mis à jour le 2026-12-01 ; l'historique des interventions est dans
+[JOURNAL_MODIFICATIONS](JOURNAL_MODIFICATIONS.md).
+
+1. Vérifier la CI distante de la PR `feat/rv64-program-loader` → `main`
+   (CF-05.2e à CF-06), puis la fusionner.
+2. Décider du sort de `stash@{0}` (WIP CSR sur `feat/rv64-machine-csr`).
 3. Proposer le lot ISA suivant à partir des besoins GCC mesurés, avec tests
    de forwarding, annulation, x0 et limites avant implémentation.
-4. Définir mapping, origine des initialiseurs, ABI/pile et startup avant C exécuté.
+4. Étendre la comparaison de trace CF-06 aux traps, CSR et MRET, aujourd'hui
+   hors périmètre.
 5. Évaluer un runtime logiciel compatible avant toute décision d'ajouter M.
 
 ## Publication CF-03 : incident de démarrage CI
@@ -406,3 +415,74 @@ aux fichiers courants. Empreinte :
 `bdd6fade8047f1b300debe5f6c21cdcecdef31742f53317a9914c436ef4bbcb5`.
 Manifeste, bilan et journaux locaux : `/tmp/rv64-word-memory-regression/results`.
 Ces résultats ne sont pas une CI distante. Aucun commit ni push n'a été fait.
+
+## CF-05.2e — Tailles mémoire restantes
+
+Le lot précédent (opérations W et LW/SW) a été commité en `1723b25` sur
+`feat/rv64-program-loader`, sans push. Le travail courant ajoute LB, LBU,
+LH, LHU, LWU, SB et SH : toutes les formes de chargement et de stockage
+entiers de base sont désormais décodées. La taille et l'extension sont
+sélectionnées à partir du funct3 présent en MEM. L'inventaire indique 49 des
+52 formes de base, sans prétention de conformité complète.
+
+La vérification ciblée comprend 39 contrôles mémoire, un programme pipeline
+couvrant les nouvelles formes et huit programmes de fautes dirigés. Les 18
+méthodes de test du filtre ELF et les 11 méthodes de l'inventaire passent.
+La régression complète sur snapshot propre termine avec **33 suites PASS,
+0 FAIL** sous Verilator 5.040 : le groupe unitaire et 32 scripts de
+vérification exécutés en parallèle dans des répertoires séparés. Les 173
+sources du manifeste correspondent aux fichiers courants. Empreinte :
+`b28835e9b94ab84cc5a2ee9ff3054a9680877aff376d16377a07cc95295a8b49`.
+Manifeste, bilan et journaux : `/tmp/rv64-narrow-regression/results`. Ce lot
+reste local et n'a pas fait l'objet d'une CI distante.
+
+## CF-05 — Premier programme C freestanding sur le RTL
+
+Un smoke C limité au code et aux variables automatiques est compilé avec
+GCC RV64I/LP64 à -O0. Le startup initialise la pile à 0x1000, appelle main,
+puis écrit et relit la signature à l'adresse RAM 0. Le filtre ELF texte seul
+valide les instructions ; le linker continue de refuser .data/.rodata/.bss.
+La simulation ciblée passe : pile observée, retour et signature 42, aucun trap
+sur 400 cycles. Elle ne prouve pas l'initialisation des données globales, la
+conformité ABI complète, ni le fonctionnement d'une libc. Commande et limites :
+[cf05-c-smoke](verification/cf05-c-smoke.md). La régression sur snapshot
+propre termine avec **34 suites PASS, 0 FAIL** sous Verilator 5.040 ; les 178
+sources du manifeste correspondent aux fichiers courants. Empreinte :
+`4980d60236ad2b4e741050c95027e9994b5c97093801fa0d8c948b501caf5a10`.
+Résultats locaux : `/tmp/rv64-c-smoke-regression/results`. Ces travaux ne
+constituent pas une CI distante.
+
+## CF-05 — Variables globales C en simulation
+
+ROM instruction à 0x80000000, RAM basse 4 Kio, données à partir de 0x100,
+zone de pile réservée 0xc00–0xfff : un convertisseur séparé vérifie l'ELF,
+précharge `.data`/`.rodata` dans l'image RAM et remplit le reste avec 0xa5.
+Le startup efface `.bss` puis appelle C. Le programme lit et modifie des
+globales et retourne la signature 42 ; deux contrôles négatifs produisent
+la signature d'erreur 1 si l'effacement `.bss` est neutralisé ou si un
+initialiseur `.data` est corrompu. Trois tests du convertisseur passent.
+La régression complète sur snapshot propre termine avec **35 suites PASS,
+0 FAIL** sous Verilator 5.040. Les 185 sources du manifeste correspondent aux
+fichiers courants ; empreinte :
+`5c237d1edb4c7c352021d947c46c18d5bf7c88bf60c460eabfb807c9310c91dc`.
+Manifeste, bilan et journaux : `/tmp/rv64-c-globals-regression/results`.
+Ce préchargement est spécifique à la simulation et ne prouve pas un chargeur
+matériel autonome. Le lot est local et n'a pas fait l'objet d'une CI distante.
+
+## CF-06 — Trace dirigée et modèle séquentiel limité
+
+Le lot globales C est commité localement en `a9224af`. Une nouvelle suite
+observe PC, instruction, écritures GPR et accès mémoire associés aux retraites
+pour le programme C avec globales et un programme assembleur. Un interpréteur
+séquentiel Python indépendant compare les événements ; 105 et 14 retraites
+passent en ciblé. Des contrôles négatifs détectent les altérations et une trace
+tronquée. Il s'agit d'un modèle limité aux instructions de ces programmes, pas
+d'un modèle tiers ni d'une preuve de conformité. Traps, CSR, MRET et contrôles
+externes sont hors périmètre ; les GPR sont explicitement initialisés dans le
+banc. Voir [la vérification](verification/cf06-retirement-trace.md).
+La régression sur snapshot propre termine avec **36 suites PASS, 0 FAIL**
+sous Verilator 5.040. Les 189 sources du manifeste correspondent aux fichiers
+courants ; empreinte :
+`c099d765eb3cf76db16391629598c068b36f8ef1cb15214f7d700b237d88470e`.
+Manifeste, bilan et journaux : `/tmp/rv64-trace-regression/results`. La nouvelle
+suite reste locale et n'a pas été validée par une CI distante.

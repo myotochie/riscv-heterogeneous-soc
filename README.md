@@ -277,12 +277,63 @@ VERILATOR=/path/to/verilator-5.040/bin/verilator \
 ## CF-05.2d word memory accesses
 
 LW and SW add naturally aligned 32-bit loads and stores; LW sign-extends to
-64 bits. The live inventory now reports 42 of 52 base forms. Other memory
-sizes, full RV64I compliance and C execution remain future work. See the
+64 bits. At that milestone the inventory reported 42 of 52 base forms. Full RV64I
+compliance and C execution remain future work. See the
 [architecture](docs/architecture/cf05-word-memory.md) and
 [verification notes](docs/verification/cf05-word-memory.md).
 
 ```bash
 VERILATOR=/path/to/verilator-5.040/bin/verilator \
   bash verification/scripts/run_word_memory.sh
+```
+
+## CF-05.2e narrow memory accesses
+
+LB, LBU, LH, LHU, LWU, SB and SH complete the base integer load/store
+forms. The live inventory reports 49 of 52 base forms; full RV64I compliance
+and C execution remain future work. See the
+[architecture](docs/architecture/cf05-narrow-memory.md) and
+[verification notes](docs/verification/cf05-narrow-memory.md).
+
+```bash
+VERILATOR=/path/to/verilator-5.040/bin/verilator \
+  bash verification/scripts/run_narrow_memory.sh
+```
+
+## First freestanding C smoke test
+
+A small C program now runs on the RTL using a 16-byte-aligned stack in low RAM,
+with its return value stored and reloaded as a signature. The test uses a
+text-only linker: global data, BSS initialization and libc are not supported.
+See [verification notes](docs/verification/cf05-c-smoke.md).
+
+```bash
+VERILATOR=/path/to/verilator-5.040/bin/verilator \
+  bash verification/scripts/run_c_smoke.sh
+```
+
+## Freestanding C globals in simulation
+
+A separate demonstration preloads `.data` and `.rodata` into data RAM and
+clears poisoned `.bss` in startup code before calling C. This is a simulation
+loading contract; it does not implement an autonomous hardware boot loader.
+See the [architecture](docs/architecture/cf05-c-globals.md) and
+[verification notes](docs/verification/cf05-c-globals.md).
+
+```bash
+VERILATOR=/path/to/verilator-5.040/bin/verilator \
+  bash verification/scripts/run_c_globals.sh
+```
+
+## Directed retirement trace comparison
+
+A verification-only trace compares instruction retirement, register writes and
+memory accesses against a small sequential Python model for the C globals and
+an assembly program. This model covers only their instruction subset and is not
+a third-party ISA reference or a full conformance test. See the
+[verification notes](docs/verification/cf06-retirement-trace.md).
+
+```bash
+VERILATOR=/path/to/verilator-5.040/bin/verilator \
+  bash verification/scripts/run_retirement_trace.sh
 ```
