@@ -15,6 +15,50 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-02 — Lot p0-02 : hygiène GitHub
+
+Guide de relecture : [p0-02](relecture/p0-02-github.md). Commandes lancées par
+Claude Code avec l'accord explicite de Donald.
+
+### Dépôt et GitHub
+
+| Élément | Avant | Après |
+|---|---|---|
+| Protection de `main` | aucune (404) | CI « Full RTL regression - Verilator 5.040 » obligatoire, `enforce_admins`, ni force-push ni suppression |
+| PR #1 `feat/rv64-memory-validation` (`0433eef`) | ouverte | fermée avec commentaire, branche supprimée (local et GitHub) |
+| `stash@{0}` (`ab000b6`) | présent | supprimé, patch sauvegardé hors du dépôt |
+| Branche `lot/p0-01-docs-branche` sur GitHub | présente | supprimée (déjà fusionnée) |
+| CI, déclencheur `push` | `main`, `feat/rv64-program-loader` | `main` seul (la seconde branche n'existe plus) |
+
+Choix validés par Donald : `enforce_admins` activé (la règle « pas de push sur
+`main` » s'applique aussi à lui) ; `strict` désactivé (une branche n'a pas à
+être rebasée sur `main` avant fusion, ce qui éviterait de relancer 22 min de
+CI à chaque fusion) ; pas de relecture obligatoire (impossible d'approuver sa
+propre PR).
+
+Conséquence : toute modification de `main` passe désormais par une PR dont la
+CI est verte.
+
+### Environnement local
+
+- Patch du stash : `~/projects/riscv-heterogeneous-soc-preuves/stash0-machine-csr.patch`
+  (SHA-256 `0b6b89c3…`).
+- `gh` installé est la version 2.4.0 (Ubuntu) : pas d'option `--comment` sur
+  `gh pr close`.
+
+### Preuves
+
+- [preuves/2026-12-02-hygiene-github](verification/preuves/2026-12-02-hygiene-github.md) :
+  état avant et après, commandes et sorties.
+
+### Reste à faire
+
+- Constater sur la PR de ce lot qu'elle est bloquée tant que la CI tourne.
+- Phase 0 restante : `p0-03-doc-etat`, `p0-04-vivado`,
+  `p0-05-regression-parallele`, puis la case GCC (ADR le moment venu).
+
+---
+
 ## 2026-12-02 — Lot p0-01 : documentation sortie de `main`
 
 Premier lot conduit selon les règles de `CLAUDE.md` (fichier local, non
@@ -44,11 +88,11 @@ versionné). Guide de relecture : [p0-01](relecture/p0-01-docs-branche.md).
   et `scripts/` entre `origin/main` et la branche, plus la CI de la PR
   (dérogation à la régression complète accordée par Donald pour ce lot).
 
-### Reste à faire
+### Clôture
 
-- Fusion de la PR par Donald, CI verte.
-- Lots suivants de la phase 0 : `p0-02-github`, `p0-03-doc-etat`,
-  `p0-04-vivado`, `p0-05-regression-parallele`.
+- CI de la PR #4 verte (« Full RTL regression - Verilator 5.040 », 22 min 12 s,
+  run `46953763371`), lot validé puis fusionné par Donald : commit de fusion
+  `f845463`. Branche du lot supprimée en local et sur GitHub (lot `p0-02`).
 
 ---
 
