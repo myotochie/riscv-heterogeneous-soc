@@ -15,6 +15,43 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-02 — Lot p0-01 : documentation sortie de `main`
+
+Premier lot conduit selon les règles de `CLAUDE.md` (fichier local, non
+versionné). Guide de relecture : [p0-01](relecture/p0-01-docs-branche.md).
+
+### Dépôt
+
+- Les 3 commits de documentation faits directement sur `main` local
+  (`cfb52f8`, `821ac57`, `23bc041`) sont déplacés sur la branche
+  `lot/p0-01-docs-branche`. Leurs messages sont conservés (décision de Donald).
+- `main` local remis sur `origin/main` (`82d1d31`) avec `git branch -f`,
+  sans `reset --hard`.
+- `.gitignore` : ajout de `*:Zone.Identifier` (métadonnée Windows).
+- [ADR VC707](decisions/fpga-cible-vc707.md) mis au format de `CLAUDE.md` §4 :
+  statut « accepté », options comparées, questions de soutenance. Contenu
+  factuel inchangé.
+
+### Environnement local
+
+- `CLAUDE.md` exclu de Git par `.git/info/exclude` (non versionné), pour que
+  ni le fichier ni son nom ne soient publiés. Décision de Donald : il reste
+  local.
+
+### Preuves
+
+- Lot sans code : vérification par un diff vide sur `rtl/`, `verification/`
+  et `scripts/` entre `origin/main` et la branche, plus la CI de la PR
+  (dérogation à la régression complète accordée par Donald pour ce lot).
+
+### Reste à faire
+
+- Fusion de la PR par Donald, CI verte.
+- Lots suivants de la phase 0 : `p0-02-github`, `p0-03-doc-etat`,
+  `p0-04-vivado`, `p0-05-regression-parallele`.
+
+---
+
 ## 2026-12-02 — Choix de la carte FPGA : VC707
 
 ### Dépôt
