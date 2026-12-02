@@ -129,3 +129,8 @@ temp/
 
 # Private cross-toolchains (downloaded binaries, never source inputs)
 /.tools/
+
+# ------------------------------------------------------------
+# Windows download metadata (WSL alternate data streams)
+# ------------------------------------------------------------
+*:Zone.Identifier

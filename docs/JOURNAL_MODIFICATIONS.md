@@ -15,6 +15,146 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-02 — Lot p0-01 : documentation sortie de `main`
+
+Premier lot conduit selon les règles de `CLAUDE.md` (fichier local, non
+versionné). Guide de relecture : [p0-01](relecture/p0-01-docs-branche.md).
+
+### Dépôt
+
+- Les 3 commits de documentation faits directement sur `main` local
+  (`cfb52f8`, `821ac57`, `23bc041`) sont déplacés sur la branche
+  `lot/p0-01-docs-branche`. Leurs messages sont conservés (décision de Donald).
+- `main` local remis sur `origin/main` (`82d1d31`) avec `git branch -f`,
+  sans `reset --hard`.
+- `.gitignore` : ajout de `*:Zone.Identifier` (métadonnée Windows).
+- [ADR VC707](decisions/fpga-cible-vc707.md) mis au format de `CLAUDE.md` §4 :
+  statut « accepté », options comparées, questions de soutenance. Contenu
+  factuel inchangé.
+
+### Environnement local
+
+- `CLAUDE.md` exclu de Git par `.git/info/exclude` (non versionné), pour que
+  ni le fichier ni son nom ne soient publiés. Décision de Donald : il reste
+  local.
+
+### Preuves
+
+- Lot sans code : vérification par un diff vide sur `rtl/`, `verification/`
+  et `scripts/` entre `origin/main` et la branche, plus la CI de la PR
+  (dérogation à la régression complète accordée par Donald pour ce lot).
+
+### Reste à faire
+
+- Fusion de la PR par Donald, CI verte.
+- Lots suivants de la phase 0 : `p0-02-github`, `p0-03-doc-etat`,
+  `p0-04-vivado`, `p0-05-regression-parallele`.
+
+---
+
+## 2026-12-02 — Choix de la carte FPGA : VC707
+
+### Dépôt
+
+- Ajout de [la décision](decisions/fpga-cible-vc707.md) : carte AMD VC707,
+  Virtex-7 XC7VX485T-2FFG1761C, 1 Go DDR3 SODIMM, SD, UART, Ethernet.
+  Les caractéristiques de la carte viennent du manuel UG885 ; le budget logique
+  (~303 600 LUT) vient de la fiche 7-series et sera confirmé par Vivado.
+- [FEUILLE_DE_ROUTE](FEUILLE_DE_ROUTE.md) : choix de carte coché en phase 0,
+  phases 6 et 7 adaptées à la VC707.
+
+### Contexte
+
+- La première carte évoquée était une Nexys Video XC7A200T : environ
+  134 600 LUT (33 650 slices × 4, d'après son manuel), et non 250 000. Ce
+  dernier chiffre correspond plutôt à ses bascules (~269 200). Elle reste
+  disponible comme carte secondaire.
+
+### Reste à faire
+
+- Confirmer que la licence Vivado couvre le XC7VX485T.
+- Mettre à jour la spécification v0.1 et le README (cible Zynq-7000).
+
+---
+
+## 2026-12-02 — Feuille de route
+
+### Dépôt
+
+- Ajout de [FEUILLE_DE_ROUTE](FEUILLE_DE_ROUTE.md) : onze phases (0 à 10),
+  de l'état actuel (RV64I partiel, monocœur, simulation) jusqu'à RVA23, un cœur
+  hors ordre et un tape-out. Chaque phase a des étapes à cocher et un critère
+  de sortie mesurable.
+- Le document définit ce que « l'un des meilleurs au monde » peut viser de
+  façon réaliste : rigueur de vérification, efficacité sur FPGA et
+  reproductibilité d'abord, performance brute ensuite.
+
+Aucun fichier source modifié.
+
+---
+
+## 2026-12-02 — Fusion de la PR #3 dans `main`
+
+### Dépôt et GitHub
+
+- CI distante de la PR #3 verte (constatée par l'utilisateur sur GitHub).
+- La fusion depuis l'interface GitHub n'avait pas abouti : après deux
+  tentatives, `git ls-remote` montrait encore `main` à `1723b25` et la PR
+  ouverte (`refs/pull/3/merge` présent).
+- À la demande de l'utilisateur, fusion faite en Git : commit de fusion
+  `--no-ff` créé localement sur `main`, puis `git push origin main`.
+
+| Référence | Avant | Après |
+|---|---|---|
+| `main` (local et GitHub) | `1723b25` | `82d1d31` (parents `1723b25`, `b2c40ec`) |
+
+Le titre du commit de fusion se termine par `(#3)`. GitHub marque une PR comme
+fusionnée quand son commit de tête (`b2c40ec`) entre dans la branche cible.
+Les SHA cités dans les preuves restent donc présents dans `main`.
+
+### Preuves
+
+- Aucun test relancé : le contenu fusionné est exactement `b2c40ec`, couvert
+  par [la régression 36/36](verification/preuves/2026-12-01-regression-2fe7d10.md)
+  (`b2c40ec` n'ajoute que de la documentation à `2fe7d10`) et par la CI verte.
+
+Vérification avec `gh` : la PR #3 est `MERGED` (2026-12-02T19:01:49Z).
+`main` n'a **aucune règle de protection** (`gh api …/branches/main/protection`
+→ 404 « Branch not protected ») : un push direct sur `main` est donc toujours
+accepté, avec ou sans CI.
+
+### Nettoyage des branches
+
+Branches entièrement contenues dans `main`, supprimées en local
+(`git branch -d`) et sur GitHub (`git push origin --delete`) :
+
+| Branche | Dernier commit | PR |
+|---|---|---|
+| `feat/rv64-program-loader` | `b2c40ec` | #3, fusionnée |
+| `feat/rv64-machine-csr` | `70ca6cd` | aucune ; contenu déjà dans `main` |
+| `fix/rv64-decoder-ci` | `32f1430` | #2, fusionnée |
+
+Branche **conservée** : `feat/rv64-memory-validation` (`0433eef`). La PR #1 est
+encore ouverte et son commit « ci(rv64): fix missing exception controller
+dependency » (3 lignes dans `scripts/run_unit_tests.sh`) n'est pas dans `main`.
+
+Le stash `stash@{0}` (« wip: rv64 machine csr before CI fix ») est conservé :
+un stash ne dépend pas de l'existence de sa branche d'origine.
+
+### Environnement local
+
+- `gh` installé et connecté au compte `myotochie` (protocole git : ssh). Les
+  PR, la CI et les fusions peuvent désormais être consultées depuis le terminal.
+
+### Reste à faire
+
+- PR #1 (`feat/rv64-memory-validation`) : vérifier si son correctif est encore
+  utile sur `main` actuel, puis la fusionner ou la fermer.
+- Décider du sort de `stash@{0}`.
+- Envisager une protection de `main` (CI obligatoire avant fusion).
+
+---
+
 ## 2026-12-01 / 02 — Audit, validation et publication des 4 commits CF-05/CF-06
 
 ### Point de départ (audit `~/outils/audit_depot.sh`)
@@ -74,8 +214,8 @@ modifié pendant cette intervention.
 
 ### Reste à faire
 
-- Vérifier la CI distante de la PR, puis la fusionner.
+- ~~Vérifier la CI distante de la PR, puis la fusionner.~~ Fait le 2026-12-02.
 - Décider du sort de `stash@{0}` (WIP CSR sur `feat/rv64-machine-csr`).
-- Après fusion de la PR : remettre `main` local à jour.
+- ~~Après fusion de la PR : remettre `main` local à jour.~~ Fait le 2026-12-02.
 - Optionnel : installer `gh` (`sudo apt install gh`, puis `gh auth login`)
   pour que les PR puissent être créées depuis le terminal.
