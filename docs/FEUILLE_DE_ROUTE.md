@@ -53,16 +53,18 @@ franchie que lorsque sa preuve est consignée dans `docs/verification/preuves/`.
       encore que LUI/AUIPC manquent.
 - [ ] Lanceur de régression parallèle officiel. Le lanceur séquentiel deviendra
       trop lent quand les suites se multiplieront.
-- [ ] Choisir la **carte FPGA cible maintenant**, car elle fixe le budget de
-      ressources. Un Zynq-7020 (environ 53 000 LUT) est probablement trop petit
-      pour quatre cœurs RV64GC avec MMU, FPU et caches. Comparer les cartes
-      Zynq UltraScale+ (Kria KV260, ZCU104) et Kintex-7 (Genesys 2) avant
-      d'acheter.
+- [x] Choisir la **carte FPGA cible** : **AMD VC707**, Virtex-7 XC7VX485T
+      (~303 600 LUT, 1 Go DDR3), décidé le 2026-12-02. Voir
+      [la décision](decisions/fpga-cible-vc707.md).
+- [ ] Confirmer que la licence Vivado installée couvre le XC7VX485T
+      (synthèse d'essai).
+- [ ] Mettre à jour la spécification v0.1 et le README, qui visent encore
+      une plateforme Zynq-7000.
 - [ ] Prévoir la mise à jour de la chaîne GCC 10.2 / Binutils 2.35 : elle ne
       connaît pas les extensions récentes (Zicond, Zfa, V crypto, RVA23).
 
 **Critère de sortie :** `main` protégée, aucune branche ni stash en suspens,
-carte FPGA choisie et documentée dans `docs/decisions/`.
+licence Vivado confirmée pour la VC707.
 
 ## Phase 1 — RV64I complet et mode machine conforme
 
@@ -139,8 +141,10 @@ la phase 6 prend le relais.
 
 ## Phase 6 — FPGA et Linux monocœur
 
-- [ ] Synthèse sur la carte choisie, fermeture de timing, rapport de ressources.
-- [ ] Contrôleur DDR, UART, carte SD ou chargement réseau.
+- [ ] Synthèse sur la VC707, fermeture de timing, rapport de ressources
+      (LUT, BRAM et DSP **par cœur**, pour dimensionner la phase 7).
+- [ ] Contrôleur DDR3 (MIG, SODIMM 1 Go), UART, carte SD ou chargement réseau.
+      La Nexys Video peut servir aux essais monocœur, plus rapides à synthétiser.
 - [ ] Chaîne de boot : boot ROM → OpenSBI → U-Boot → Linux (Buildroot).
 - [ ] Tests de stabilité de longue durée (nuit entière, stress-ng).
 
@@ -156,7 +160,10 @@ la même carte.
 - [ ] Modèle mémoire **RVWMO** vérifié par litmus tests (outils herd / litmus).
 - [ ] PLIC multi-hart, IPI, `hartid`.
 
-**Critère de sortie :** Linux SMP sur 4 cœurs sur FPGA, litmus tests conformes,
+Le budget de la VC707 (~303 600 LUT) rend les 4 cœurs complets réalistes ;
+la mesure par cœur de la phase 6 le confirmera avant de commencer.
+
+**Critère de sortie :** Linux SMP sur 4 cœurs sur la VC707, litmus tests conformes,
 aucune corruption sous stress multi-thread prolongé.
 
 ## Phase 8 — Performance du cœur

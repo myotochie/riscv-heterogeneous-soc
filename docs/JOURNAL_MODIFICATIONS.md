@@ -15,6 +15,31 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-02 — Choix de la carte FPGA : VC707
+
+### Dépôt
+
+- Ajout de [la décision](decisions/fpga-cible-vc707.md) : carte AMD VC707,
+  Virtex-7 XC7VX485T-2FFG1761C, 1 Go DDR3 SODIMM, SD, UART, Ethernet.
+  Les caractéristiques de la carte viennent du manuel UG885 ; le budget logique
+  (~303 600 LUT) vient de la fiche 7-series et sera confirmé par Vivado.
+- [FEUILLE_DE_ROUTE](FEUILLE_DE_ROUTE.md) : choix de carte coché en phase 0,
+  phases 6 et 7 adaptées à la VC707.
+
+### Contexte
+
+- La première carte évoquée était une Nexys Video XC7A200T : environ
+  134 600 LUT (33 650 slices × 4, d'après son manuel), et non 250 000. Ce
+  dernier chiffre correspond plutôt à ses bascules (~269 200). Elle reste
+  disponible comme carte secondaire.
+
+### Reste à faire
+
+- Confirmer que la licence Vivado couvre le XC7VX485T.
+- Mettre à jour la spécification v0.1 et le README (cible Zynq-7000).
+
+---
+
 ## 2026-12-02 — Feuille de route
 
 ### Dépôt
