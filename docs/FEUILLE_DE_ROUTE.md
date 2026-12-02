@@ -44,10 +44,13 @@ franchie que lorsque sa preuve est consignée dans `docs/verification/preuves/`.
 
 ## Phase 0 — Hygiène du dépôt (immédiat)
 
-- [ ] Protéger `main` : CI verte obligatoire avant fusion, plus de push direct
-      (aujourd'hui `main` n'a aucune protection).
-- [ ] Traiter la PR #1 (`feat/rv64-memory-validation`) : fusionner ou fermer.
-- [ ] Décider du sort de `stash@{0}` (WIP CSR).
+- [x] Protéger `main` : CI verte obligatoire avant fusion, plus de push direct,
+      y compris pour l'administrateur (2026-12-02, lot `p0-02`,
+      [preuve](verification/preuves/2026-12-02-hygiene-github.md)).
+- [x] Traiter la PR #1 (`feat/rv64-memory-validation`) : fermée, son correctif
+      était déjà dans `main` (même preuve).
+- [x] Décider du sort de `stash@{0}` (WIP CSR) : supprimé après sauvegarde du
+      patch hors du dépôt ; son contenu était déjà dans `main` (même preuve).
 - [ ] Mettre à jour la section « Limitations » de
       [PROJECT_PROGRESS](PROJECT_PROGRESS.md) : elle date de CF-03 et dit
       encore que LUI/AUIPC manquent.
