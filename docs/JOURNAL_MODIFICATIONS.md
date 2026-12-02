@@ -15,6 +15,68 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-02 — Fusion de la PR #3 dans `main`
+
+### Dépôt et GitHub
+
+- CI distante de la PR #3 verte (constatée par l'utilisateur sur GitHub).
+- La fusion depuis l'interface GitHub n'avait pas abouti : après deux
+  tentatives, `git ls-remote` montrait encore `main` à `1723b25` et la PR
+  ouverte (`refs/pull/3/merge` présent).
+- À la demande de l'utilisateur, fusion faite en Git : commit de fusion
+  `--no-ff` créé localement sur `main`, puis `git push origin main`.
+
+| Référence | Avant | Après |
+|---|---|---|
+| `main` (local et GitHub) | `1723b25` | `82d1d31` (parents `1723b25`, `b2c40ec`) |
+
+Le titre du commit de fusion se termine par `(#3)`. GitHub marque une PR comme
+fusionnée quand son commit de tête (`b2c40ec`) entre dans la branche cible.
+Les SHA cités dans les preuves restent donc présents dans `main`.
+
+### Preuves
+
+- Aucun test relancé : le contenu fusionné est exactement `b2c40ec`, couvert
+  par [la régression 36/36](verification/preuves/2026-12-01-regression-2fe7d10.md)
+  (`b2c40ec` n'ajoute que de la documentation à `2fe7d10`) et par la CI verte.
+
+Vérification avec `gh` : la PR #3 est `MERGED` (2026-12-02T19:01:49Z).
+`main` n'a **aucune règle de protection** (`gh api …/branches/main/protection`
+→ 404 « Branch not protected ») : un push direct sur `main` est donc toujours
+accepté, avec ou sans CI.
+
+### Nettoyage des branches
+
+Branches entièrement contenues dans `main`, supprimées en local
+(`git branch -d`) et sur GitHub (`git push origin --delete`) :
+
+| Branche | Dernier commit | PR |
+|---|---|---|
+| `feat/rv64-program-loader` | `b2c40ec` | #3, fusionnée |
+| `feat/rv64-machine-csr` | `70ca6cd` | aucune ; contenu déjà dans `main` |
+| `fix/rv64-decoder-ci` | `32f1430` | #2, fusionnée |
+
+Branche **conservée** : `feat/rv64-memory-validation` (`0433eef`). La PR #1 est
+encore ouverte et son commit « ci(rv64): fix missing exception controller
+dependency » (3 lignes dans `scripts/run_unit_tests.sh`) n'est pas dans `main`.
+
+Le stash `stash@{0}` (« wip: rv64 machine csr before CI fix ») est conservé :
+un stash ne dépend pas de l'existence de sa branche d'origine.
+
+### Environnement local
+
+- `gh` installé et connecté au compte `myotochie` (protocole git : ssh). Les
+  PR, la CI et les fusions peuvent désormais être consultées depuis le terminal.
+
+### Reste à faire
+
+- PR #1 (`feat/rv64-memory-validation`) : vérifier si son correctif est encore
+  utile sur `main` actuel, puis la fusionner ou la fermer.
+- Décider du sort de `stash@{0}`.
+- Envisager une protection de `main` (CI obligatoire avant fusion).
+
+---
+
 ## 2026-12-01 / 02 — Audit, validation et publication des 4 commits CF-05/CF-06
 
 ### Point de départ (audit `~/outils/audit_depot.sh`)
@@ -74,8 +136,8 @@ modifié pendant cette intervention.
 
 ### Reste à faire
 
-- Vérifier la CI distante de la PR, puis la fusionner.
+- ~~Vérifier la CI distante de la PR, puis la fusionner.~~ Fait le 2026-12-02.
 - Décider du sort de `stash@{0}` (WIP CSR sur `feat/rv64-machine-csr`).
-- Après fusion de la PR : remettre `main` local à jour.
+- ~~Après fusion de la PR : remettre `main` local à jour.~~ Fait le 2026-12-02.
 - Optionnel : installer `gh` (`sudo apt install gh`, puis `gh auth login`)
   pour que les PR puissent être créées depuis le terminal.
