@@ -15,6 +15,22 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-02 — Feuille de route
+
+### Dépôt
+
+- Ajout de [FEUILLE_DE_ROUTE](FEUILLE_DE_ROUTE.md) : onze phases (0 à 10),
+  de l'état actuel (RV64I partiel, monocœur, simulation) jusqu'à RVA23, un cœur
+  hors ordre et un tape-out. Chaque phase a des étapes à cocher et un critère
+  de sortie mesurable.
+- Le document définit ce que « l'un des meilleurs au monde » peut viser de
+  façon réaliste : rigueur de vérification, efficacité sur FPGA et
+  reproductibilité d'abord, performance brute ensuite.
+
+Aucun fichier source modifié.
+
+---
+
 ## 2026-12-02 — Fusion de la PR #3 dans `main`
 
 ### Dépôt et GitHub
