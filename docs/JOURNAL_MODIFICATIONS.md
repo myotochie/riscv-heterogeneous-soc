@@ -15,6 +15,34 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-07 — Lot p0-03 : documentation alignée sur l'état réel
+
+Guide de relecture : [p0-03](relecture/p0-03-doc-etat.md).
+
+### Dépôt
+
+| Document | Avant | Après |
+|---|---|---|
+| `README.md` | cible Zynq-7000 et DDR4 ; état arrêté à CF-03 | VC707 et DDR3 ; état à CF-06 |
+| `system-spec-v0.1.md` | Zynq-7000, DDR4, carte non décidée | VC707 et DDR3, révisions datées dans le texte |
+| `PROJECT_PROGRESS.md` | LUI/AUIPC dits absents, PR #3 dite ouverte | limitations relues dans le RTL, PR #3 fusionnée, jalons renvoyés à la feuille de route |
+| `ARCHITECTURE_OVERVIEW.md` | formes W et petites tailles mémoire dites absentes | table ISA complète, 49 formes sur 52 |
+
+Aucun fichier RTL, banc, script ou workflow modifié.
+
+### Preuves
+
+- Inventaire ISA relancé le 2026-12-07 : 11 tests réussis, 49 formes sur 52.
+- Régression complète : laissée à la CI de la PR (dérogation accordée par
+  Donald pour ce lot sans code).
+
+### Reste à faire
+
+- Relecture et validation par Donald ; ensuite seulement, fichier de preuve et
+  cases de la feuille de route.
+
+---
+
 ## 2026-12-02 — Lot p0-02 : hygiène GitHub
 
 Guide de relecture : [p0-02](relecture/p0-02-github.md). Commandes lancées par
