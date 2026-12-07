@@ -52,9 +52,10 @@ franchie que lorsque sa preuve est consignée dans `docs/verification/preuves/`.
       était déjà dans `main` (même preuve).
 - [x] Décider du sort de `stash@{0}` (WIP CSR) : supprimé après sauvegarde du
       patch hors du dépôt ; son contenu était déjà dans `main` (même preuve).
-- [ ] Mettre à jour la section « Limitations » de
-      [PROJECT_PROGRESS](PROJECT_PROGRESS.md) : elle date de CF-03 et dit
-      encore que LUI/AUIPC manquent.
+- [x] Mettre à jour la section « Limitations » de
+      [PROJECT_PROGRESS](PROJECT_PROGRESS.md), qui datait de CF-03
+      (2026-12-07, lot `p0-03`,
+      [preuve](verification/preuves/2026-12-07-doc-etat.md)).
 - [ ] Lanceur de régression parallèle officiel. Le lanceur séquentiel deviendra
       trop lent quand les suites se multiplieront.
 - [x] Choisir la **carte FPGA cible** : **AMD VC707**, Virtex-7 XC7VX485T
@@ -62,8 +63,8 @@ franchie que lorsque sa preuve est consignée dans `docs/verification/preuves/`.
       [la décision](decisions/fpga-cible-vc707.md).
 - [ ] Confirmer que la licence Vivado installée couvre le XC7VX485T
       (synthèse d'essai).
-- [ ] Mettre à jour la spécification v0.1 et le README, qui visent encore
-      une plateforme Zynq-7000.
+- [x] Mettre à jour la spécification v0.1 et le README, qui visaient encore
+      une plateforme Zynq-7000 (2026-12-07, lot `p0-03`, même preuve).
 - [ ] Prévoir la mise à jour de la chaîne GCC 10.2 / Binutils 2.35 : elle ne
       connaît pas les extensions récentes (Zicond, Zfa, V crypto, RVA23).
 

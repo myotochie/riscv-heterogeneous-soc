@@ -36,10 +36,15 @@ Aucun fichier RTL, banc, script ou workflow modifié.
 - Régression complète : laissée à la CI de la PR (dérogation accordée par
   Donald pour ce lot sans code).
 
-### Reste à faire
+- Détail : [preuves/2026-12-07-doc-etat](verification/preuves/2026-12-07-doc-etat.md).
 
-- Relecture et validation par Donald ; ensuite seulement, fichier de preuve et
-  cases de la feuille de route.
+### Clôture
+
+- Donald a demandé la fusion de la PR #6 dès que sa CI est verte ; fusion
+  déléguée à Claude Code pour cette PR.
+- Deux cases de la phase 0 cochées.
+- Phase 0 restante : `p0-04-vivado`, `p0-05-regression-parallele`, puis la
+  case GCC (ADR le moment venu).
 
 ---
 
