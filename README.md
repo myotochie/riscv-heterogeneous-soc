@@ -34,18 +34,19 @@ The initial architectural target is:
 | Coherence       | MESI                                     |
 | Interconnect    | Coherent interconnect → packet-based NoC |
 | DMA             | AXI4 / AXI4-Stream                       |
-| Memory          | DDR3 (1 GB SODIMM on the VC707)          |
+| Memory          | DDR3                                     |
 | Interrupts      | PLIC-class controller                    |
 | Accelerator     | Custom hardware accelerator              |
-| FPGA target     | AMD VC707 (Virtex-7 XC7VX485T)           |
+| FPGA target     | Nexys Video (single core), VC707 (multicore) |
 | Software        | Firmware + Linux SMP                     |
 
 The detailed architectural rationale is documented in:
 
 `docs/architecture/system-spec-v0.1.md`
 
-The choice of the FPGA board is documented in
-[the VC707 decision](docs/decisions/fpga-cible-vc707.md).
+The choice of the FPGA boards is documented in
+[the VC707 decision](docs/decisions/fpga-cible-vc707.md) and
+[the Nexys Video decision](docs/decisions/fpga-monocoeur-nexys-video.md).
 
 ## Development Methodology
 

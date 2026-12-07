@@ -61,15 +61,17 @@ franchie que lorsque sa preuve est consignée dans `docs/verification/preuves/`.
 - [x] Choisir la **carte FPGA cible** : **AMD VC707**, Virtex-7 XC7VX485T
       (~303 600 LUT, 1 Go DDR3), décidé le 2026-12-02. Voir
       [la décision](decisions/fpga-cible-vc707.md).
-- [ ] Confirmer que la licence Vivado installée couvre le XC7VX485T
-      (synthèse d'essai).
+- [ ] Confirmer que le Vivado installé va jusqu'au bitstream pour la carte de
+      travail monocœur, la **Nexys Video** (XC7A200T). La vérification du
+      XC7VX485T est reportée en phase 7 : voir
+      [la décision](decisions/fpga-monocoeur-nexys-video.md).
 - [x] Mettre à jour la spécification v0.1 et le README, qui visaient encore
       une plateforme Zynq-7000 (2026-12-07, lot `p0-03`, même preuve).
 - [ ] Prévoir la mise à jour de la chaîne GCC 10.2 / Binutils 2.35 : elle ne
       connaît pas les extensions récentes (Zicond, Zfa, V crypto, RVA23).
 
 **Critère de sortie :** `main` protégée, aucune branche ni stash en suspens,
-licence Vivado confirmée pour la VC707.
+Vivado confirmé pour la Nexys Video.
 
 ## Phase 1 — RV64I complet et mode machine conforme
 
@@ -146,10 +148,11 @@ la phase 6 prend le relais.
 
 ## Phase 6 — FPGA et Linux monocœur
 
-- [ ] Synthèse sur la VC707, fermeture de timing, rapport de ressources
+- [ ] Synthèse sur la Nexys Video, fermeture de timing, rapport de ressources
       (LUT, BRAM et DSP **par cœur**, pour dimensionner la phase 7).
-- [ ] Contrôleur DDR3 (MIG, SODIMM 1 Go), UART, carte SD ou chargement réseau.
-      La Nexys Video peut servir aux essais monocœur, plus rapides à synthétiser.
+- [ ] Contrôleur DDR3 (MIG, 512 Mio), UART, carte SD ou chargement réseau.
+      Garder horloges, DDR3 et broches hors du RTL du cœur, pour le portage
+      sur la VC707 en phase 7.
 - [ ] Chaîne de boot : boot ROM → OpenSBI → U-Boot → Linux (Buildroot).
 - [ ] Tests de stabilité de longue durée (nuit entière, stress-ng).
 
@@ -159,6 +162,11 @@ la même carte.
 
 ## Phase 7 — Multicœur cohérent et Linux SMP
 
+- [ ] **Avant tout :** confirmer que Vivado va jusqu'au bitstream pour le
+      XC7VX485T (`fpga/toolcheck/check_part.tcl`), sur le nouveau PC. Échec
+      constaté avec Vivado 2023.1 le 2026-12-07.
+- [ ] Porter le SoC monocœur de la Nexys Video vers la VC707 et y refaire les
+      mesures de ressources et de fmax.
 - [ ] Quatre cœurs configurables (1 à 4 pour les essais).
 - [ ] **L2 partagé** et cohérence **MESI** (snooping ou répertoire simple).
 - [ ] Interconnexion cohérente ; NoC plus tard, comme le prévoit la spécification.

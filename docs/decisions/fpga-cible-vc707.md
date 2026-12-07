@@ -2,7 +2,9 @@
 
 - Date : 2026-12-02
 - Lot : avant découpage en lots (mise au format ADR dans `p0-01`)
-- Statut : accepté (par Donald, 2026-12-02)
+- Statut : accepté (par Donald, 2026-12-02) ; précisé le 2026-12-07 : la VC707
+  est la cible du **multicœur**, le monocœur se fait sur la
+  [Nexys Video](fpga-monocoeur-nexys-video.md)
 
 ## Problème
 
@@ -77,6 +79,10 @@ gratuite (Standard). AMD annonce un modèle par niveaux à partir de 2026.1, qui
 inclurait les 7-series au niveau gratuit, mais ce n'a pas pu être confirmé dans
 la documentation détaillée. À confirmer par une synthèse d'essai sur
 `xc7vx485tffg1761-2` (lot `p0-04`).
+
+Résultat du 2026-12-07 : Vivado 2023.1, seul installé, ne propose pas ce
+composant. La vérification est reportée au début de la phase 7, sur un autre PC
+([preuve](../verification/preuves/2026-12-07-vivado-composants.md)).
 
 ## Références
 
