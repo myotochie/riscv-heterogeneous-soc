@@ -100,6 +100,45 @@ $ git branch -a
   remotes/origin/main
 ```
 
+## Correction du 2026-12-07 : PR obligatoire
+
+La relecture du lot a montré que la protection du 2026-12-02 exigeait une CI
+verte, mais **pas une PR** (`required_pull_request_reviews: null`). D'après la
+documentation de GitHub, un commit dont la CI est déjà verte sur une autre
+branche pouvait donc être poussé directement sur `main`. Ce cas n'a pas été
+testé, car un push accepté aurait modifié `main`.
+
+Correction lancée par Claude Code à 20:41 (heure de Paris), avec l'accord
+explicite de Donald. Seul `required_pull_request_reviews` change :
+
+```bash
+gh api -X PUT repos/myotochie/riscv-heterogeneous-soc/branches/main/protection --input - <<'EOF'
+{
+  "required_status_checks": { "strict": false, "contexts": ["Full RTL regression - Verilator 5.040"] },
+  "enforce_admins": true,
+  "required_pull_request_reviews": { "required_approving_review_count": 0 },
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}
+EOF
+```
+
+Lecture de la protection avant et après (`gh api .../protection --jq '{...}'`) :
+
+```text
+AVANT
+{"approvals":null,"checks":["Full RTL regression - Verilator 5.040"],"deletions":false,"enforce_admins":true,"force_push":false,"pr_required":false,"strict":false}
+APRES
+{"approvals":0,"checks":["Full RTL regression - Verilator 5.040"],"deletions":false,"enforce_admins":true,"force_push":false,"pr_required":true,"strict":false}
+```
+
+Vérifié : la configuration lue après coup. Non testé : le refus effectif d'un
+push direct.
+
+Référence : GitHub Docs, « About protected branches » (règles sur les PR et
+sur les vérifications d'état obligatoires).
+
 ## Ce qui reste à constater
 
 - Que la PR de ce lot est bien bloquée tant que sa CI n'est pas verte

@@ -33,11 +33,16 @@ Claude Code avec l'accord explicite de Donald.
 Choix validés par Donald : `enforce_admins` activé (la règle « pas de push sur
 `main` » s'applique aussi à lui) ; `strict` désactivé (une branche n'a pas à
 être rebasée sur `main` avant fusion, ce qui éviterait de relancer 22 min de
-CI à chaque fusion) ; pas de relecture obligatoire (impossible d'approuver sa
+CI à chaque fusion) ; aucune approbation exigée (impossible d'approuver sa
 propre PR).
 
-Conséquence : toute modification de `main` passe désormais par une PR dont la
-CI est verte.
+**Correction du 2026-12-07, après relecture.** La première configuration
+exigeait une CI verte mais pas de PR : un commit déjà vert pouvait être poussé
+directement sur `main`. La protection exige maintenant une PR, avec zéro
+approbation (`required_approving_review_count: 0`), avec l'accord de Donald.
+
+Conséquence : depuis le 2026-12-07, toute modification de `main` passe par une
+PR dont la CI est verte.
 
 ### Environnement local
 

@@ -45,7 +45,8 @@ franchie que lorsque sa preuve est consignée dans `docs/verification/preuves/`.
 ## Phase 0 — Hygiène du dépôt (immédiat)
 
 - [x] Protéger `main` : CI verte obligatoire avant fusion, plus de push direct,
-      y compris pour l'administrateur (2026-12-02, lot `p0-02`,
+      y compris pour l'administrateur (2026-12-02, PR obligatoire depuis le
+      2026-12-07, lot `p0-02`,
       [preuve](verification/preuves/2026-12-02-hygiene-github.md)).
 - [x] Traiter la PR #1 (`feat/rv64-memory-validation`) : fermée, son correctif
       était déjà dans `main` (même preuve).
