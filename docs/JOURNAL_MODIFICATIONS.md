@@ -15,6 +15,39 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-07 — Lot p0-04 : Vivado et carte de travail monocœur
+
+Guide de relecture : [p0-04](relecture/p0-04-vivado.md).
+
+### Dépôt
+
+- Nouveau script `fpga/toolcheck/check_part.tcl` : vérifie qu'un Vivado peut
+  cibler un composant, de la synthèse au bitstream.
+- Décision de Donald : [Nexys Video pour le monocœur](decisions/fpga-monocoeur-nexys-video.md),
+  VC707 conservée pour le multicœur, sur un futur PC.
+- Feuille de route : critère de sortie de la phase 0 et phase 6 sur la Nexys
+  Video ; vérification du XC7VX485T en tête de la phase 7.
+- README, spécification v0.1 et ADR VC707 mis en cohérence.
+
+Aucun fichier RTL, banc, script de test ou workflow modifié.
+
+### Environnement local
+
+- Vivado 2023.1 trouvé sous Windows (`C:\Xilinx\Vivado\2023.1`). Rien n'a été
+  installé.
+
+### Preuves
+
+- [preuves/2026-12-07-vivado-composants](verification/preuves/2026-12-07-vivado-composants.md) :
+  Nexys Video PASS jusqu'au bitstream, VC707 absente de l'installation.
+
+### Reste à faire
+
+- Relecture et validation par Donald, puis case de la phase 0 cochée.
+- Phase 0 restante : `p0-05-regression-parallele`, puis la case GCC.
+
+---
+
 ## 2026-12-07 — Lot p0-03 : documentation alignée sur l'état réel
 
 Guide de relecture : [p0-03](relecture/p0-03-doc-etat.md).
@@ -41,7 +74,8 @@ Aucun fichier RTL, banc, script ou workflow modifié.
 ### Clôture
 
 - Donald a demandé la fusion de la PR #6 dès que sa CI est verte ; fusion
-  déléguée à Claude Code pour cette PR.
+  déléguée à Claude Code pour cette PR. CI verte sur `9b7a979` (run
+  `47910038911`), commit de fusion `da89a0b`.
 - Deux cases de la phase 0 cochées.
 - Phase 0 restante : `p0-04-vivado`, `p0-05-regression-parallele`, puis la
   case GCC (ADR le moment venu).
