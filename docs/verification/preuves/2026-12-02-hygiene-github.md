@@ -139,10 +139,22 @@ push direct.
 Référence : GitHub Docs, « About protected branches » (règles sur les PR et
 sur les vérifications d'état obligatoires).
 
-## Ce qui reste à constater
+## Blocage constaté sur la PR #5 (2026-12-07)
 
-- Que la PR de ce lot est bien bloquée tant que sa CI n'est pas verte
-  (à constater par Donald sur la page de la PR, puis noté ici à la clôture).
+Commit de tête `5b8dff8`, heures de Paris, lecture par `gh api` (champ
+`mergeable_state` de la PR et `check-runs` du commit) :
+
+| Heure | CI de `5b8dff8` | `mergeable` | `mergeable_state` |
+|---|---|---|---|
+| 20:45 | absente (panne de GitHub Actions) | `true` | `blocked` |
+| 20:51 | `in_progress` | `true` | `blocked` |
+| 21:11 | `success` (run `47904182912`) | `true` | `clean` |
+
+La CI verte du commit précédent (`a373599`) n'a donc pas suffi : GitHub exige
+celle du commit de tête. La PR a été fusionnée après la CI verte, commit de
+fusion `fe3b0dc`.
+
+Le refus d'un push direct sur `main` reste non testé.
 
 ## Comment refaire la vérification
 

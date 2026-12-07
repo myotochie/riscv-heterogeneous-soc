@@ -56,9 +56,12 @@ PR dont la CI est verte.
 - [preuves/2026-12-02-hygiene-github](verification/preuves/2026-12-02-hygiene-github.md) :
   état avant et après, commandes et sorties.
 
-### Reste à faire
+### Clôture (2026-12-07)
 
-- Constater sur la PR de ce lot qu'elle est bloquée tant que la CI tourne.
+- Blocage de la PR #5 constaté sans CI puis pendant la CI (voir la preuve).
+- CI verte sur `5b8dff8` (run `47904182912`), lot validé par Donald. Fusion
+  faite par Claude Code à sa demande explicite, pour cette PR seulement :
+  commit de fusion `fe3b0dc`.
 - Phase 0 restante : `p0-03-doc-etat`, `p0-04-vivado`,
   `p0-05-regression-parallele`, puis la case GCC (ADR le moment venu).
 
