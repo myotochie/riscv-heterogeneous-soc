@@ -222,7 +222,7 @@ The DMA architecture shall later be evaluated for:
 
 ### 2.11 Main Memory
 
-**Decision:** DDR3 as the FPGA target memory technology (1 GB SODIMM on the VC707), with an abstract memory model used during early simulation.
+**Decision:** DDR3 as the FPGA target memory technology (512 MiB on the Nexys Video, 1 GB SODIMM on the VC707), with an abstract memory model used during early simulation.
 
 *Revised 2026-12-07: previously DDR4. The VC707 board selected in 2.15 provides DDR3.*
 
@@ -272,9 +272,9 @@ The accelerator interface shall be designed so that the project can later serve 
 
 ### 2.15 FPGA Target
 
-**Decision:** The target board is the AMD VC707 (Virtex-7 XC7VX485T). The Nexys Video (Artix-7 XC7A200T) remains a secondary board for single-core experiments.
+**Decision:** Single-core FPGA work uses the Nexys Video (Artix-7 XC7A200T); the multicore target is the AMD VC707 (Virtex-7 XC7VX485T).
 
-*Revised 2026-12-07: previously "a resource-conscious Zynq-7000-class platform". The options, the rationale and the open Vivado licence question are recorded in the [VC707 decision](../decisions/fpga-cible-vc707.md).*
+*Revised 2026-12-07: previously "a resource-conscious Zynq-7000-class platform". The options, the rationale and the open Vivado licence question are recorded in the [VC707 decision](../decisions/fpga-cible-vc707.md) and the [Nexys Video decision](../decisions/fpga-monocoeur-nexys-video.md).*
 
 The FPGA target is intended to provide a practical bring-up and validation environment rather than to represent the final performance target of the architecture.
 
