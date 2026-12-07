@@ -34,15 +34,18 @@ The initial architectural target is:
 | Coherence       | MESI                                     |
 | Interconnect    | Coherent interconnect → packet-based NoC |
 | DMA             | AXI4 / AXI4-Stream                       |
-| Memory          | DDR4-oriented FPGA target                |
+| Memory          | DDR3 (1 GB SODIMM on the VC707)          |
 | Interrupts      | PLIC-class controller                    |
 | Accelerator     | Custom hardware accelerator              |
-| FPGA target     | Zynq-7000-class platform initially       |
+| FPGA target     | AMD VC707 (Virtex-7 XC7VX485T)           |
 | Software        | Firmware + Linux SMP                     |
 
 The detailed architectural rationale is documented in:
 
 `docs/architecture/system-spec-v0.1.md`
+
+The choice of the FPGA board is documented in
+[the VC707 decision](docs/decisions/fpga-cible-vc707.md).
 
 ## Development Methodology
 
