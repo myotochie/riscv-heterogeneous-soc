@@ -34,15 +34,18 @@ The initial architectural target is:
 | Coherence       | MESI                                     |
 | Interconnect    | Coherent interconnect → packet-based NoC |
 | DMA             | AXI4 / AXI4-Stream                       |
-| Memory          | DDR4-oriented FPGA target                |
+| Memory          | DDR3 (1 GB SODIMM on the VC707)          |
 | Interrupts      | PLIC-class controller                    |
 | Accelerator     | Custom hardware accelerator              |
-| FPGA target     | Zynq-7000-class platform initially       |
+| FPGA target     | AMD VC707 (Virtex-7 XC7VX485T)           |
 | Software        | Firmware + Linux SMP                     |
 
 The detailed architectural rationale is documented in:
 
 `docs/architecture/system-spec-v0.1.md`
+
+The choice of the FPGA board is documented in
+[the VC707 decision](docs/decisions/fpga-cible-vc707.md).
 
 ## Development Methodology
 
@@ -142,14 +145,21 @@ The project is expected to use:
 ## Project Status
 
 The implemented design is currently a **single RV64 five-stage experimental
-core**, with a partial integer ISA, LD/SD, forwarding, machine CSR support,
-precise data-memory traps, conditional branches, and JAL/JALR integrated into
-main after successful CI. The RV64GC multicore/cache/Linux table above is a **future target**,
-not a statement of implemented or validated capabilities.
+core**, simulated with Verilator. Everything below is merged into `main`
+(milestones CF-01 to CF-06):
 
-CF-01 (`bc4a80b`) and CF-02 (`81eb817`) precede the CF-03 implementation on
-`feat/rv64-program-loader`. CF-03 has passed local verification. Its publication
-and integration status is recorded separately in the project progress log.
+* 49 of the 52 RV64I base forms; `FENCE`, `ECALL` and `EBREAK` are missing;
+* forwarding, load-use stalls, branches and jumps resolved in EX;
+* five machine CSRs, MRET, and precise traps for data accesses and misaligned
+  jump or branch targets;
+* small freestanding C programs, with data preloaded by the test bench;
+* a retirement trace compared with a limited sequential model.
+
+There are no caches, MMU, interrupts, M/A/F/D/C extensions or FPGA results yet.
+The RV64GC multicore/cache/Linux table above is a **future target**,
+not a statement of implemented or validated capabilities. The path to it is the
+[roadmap](docs/FEUILLE_DE_ROUTE.md).
+
 Current limitations and evidence are tracked in [PROJECT_PROGRESS](docs/PROJECT_PROGRESS.md) and
 [ARCHITECTURE_OVERVIEW](docs/architecture/ARCHITECTURE_OVERVIEW.md).
 
@@ -191,8 +201,9 @@ FPGA validation or a multicore demonstration. CF-04.1/2 added an optional extern
 preserving integrated programs 0–47. The format, configuration and limitations
 are described in the [CF-04 architecture](docs/architecture/cf04-program-loader.md).
 CF-04.3/4 now add the assembly source, linker script, validated ELF-to-HEX
-conversion and a bare-metal simulation suite locally. C, libc and general
-data/BSS startup remain future work. The build scripts never install tools.
+conversion and a bare-metal simulation suite. Freestanding C programs came
+later (see the C sections below); libc and an autonomous program loader remain
+future work. The build scripts never install tools.
 
 ```bash
 VERILATOR=/path/to/verilator-5.040/bin/verilator \
@@ -216,12 +227,12 @@ BUILD_ROOT=/tmp/cf05-study bash verification/scripts/run_cf05_inventory.sh
 ```
 
 Read the [CF-05.1 architecture](docs/architecture/cf05-c-toolchain.md) and
-[full ISA matrix](docs/verification/cf05-isa-matrix.md). Actual C execution,
-startup and further ISA support require subsequent approved implementation.
+[full ISA matrix](docs/verification/cf05-isa-matrix.md). C execution, startup
+and further ISA support were added by the later milestones below.
 
 ## CF-05.2a upper immediates
 
-LUI and AUIPC are implemented locally through the EX ALU and ordinary
+LUI and AUIPC are implemented through the EX ALU and ordinary
 forwarding/WB paths, with RV64 sign extension and instruction-local PC.
 At that milestone the inventory reported 23 of 52 base forms present; this is not full
 RV64I compliance. The CF-05.1 matrix remains a historical baseline.
@@ -240,10 +251,10 @@ No C startup or .data loading policy is introduced by this feature.
 
 ## CF-05.2b immediate ALU operations
 
-SLTI, SLTIU, XORI, ORI, ANDI, SLLI, SRLI and SRAI are implemented locally,
+SLTI, SLTIU, XORI, ORI, ANDI, SLLI, SRLI and SRAI are implemented,
 reusing the existing ALU and EX forwarding paths. RV64 shift decoding accepts
 shamt 0–63 and rejects reserved prefixes. At that milestone the inventory reported
-31 of 52 base forms present; full RV64I compliance and C execution remain future.
+31 of 52 base forms present.
 The separate teaching datapath retains its historical R/ADDI contract.
 
 ```bash
@@ -265,7 +276,7 @@ This project is licensed under the Apache License 2.0.
 
 The nine RV64 word arithmetic and shift forms are implemented with 32-bit
 results sign-extended to 64 bits. At that milestone the inventory reported 40 of 52 base
-forms; full RV64I compliance and C execution remain future work. See the
+forms. See the
 [architecture](docs/architecture/cf05-word-alu.md) and
 [verification notes](docs/verification/cf05-word-alu.md).
 
@@ -277,8 +288,7 @@ VERILATOR=/path/to/verilator-5.040/bin/verilator \
 ## CF-05.2d word memory accesses
 
 LW and SW add naturally aligned 32-bit loads and stores; LW sign-extends to
-64 bits. At that milestone the inventory reported 42 of 52 base forms. Full RV64I
-compliance and C execution remain future work. See the
+64 bits. At that milestone the inventory reported 42 of 52 base forms. See the
 [architecture](docs/architecture/cf05-word-memory.md) and
 [verification notes](docs/verification/cf05-word-memory.md).
 
@@ -291,7 +301,7 @@ VERILATOR=/path/to/verilator-5.040/bin/verilator \
 
 LB, LBU, LH, LHU, LWU, SB and SH complete the base integer load/store
 forms. The live inventory reports 49 of 52 base forms; full RV64I compliance
-and C execution remain future work. See the
+remains future work. See the
 [architecture](docs/architecture/cf05-narrow-memory.md) and
 [verification notes](docs/verification/cf05-narrow-memory.md).
 

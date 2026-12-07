@@ -4,6 +4,9 @@
 > ne sont pas toutes implémentées. Pour l'état effectif et les limites testées,
 > lire [ARCHITECTURE_OVERVIEW](ARCHITECTURE_OVERVIEW.md) et
 > [PROJECT_PROGRESS](../PROJECT_PROGRESS.md).
+>
+> Révisé le 2026-12-07 (lot `p0-03`) : carte FPGA et mémoire, sections 1.5,
+> 2.11 et 2.15, d'après la [décision VC707](../decisions/fpga-cible-vc707.md).
 
 ## 1. System Overview
 
@@ -70,10 +73,9 @@ The following elements are not yet architecturally frozen:
 * Exact cache sizes and associativity.
 * Exact cache-coherence protocol.
 * Exact NoC topology.
-* Exact memory technology/interface.
+* Exact memory interface (the technology, DDR3, is set by the board: see 2.11).
 * Exact RISC-V ISA extensions beyond the required baseline.
 * Exact accelerator architecture.
-* Final FPGA device.
 * Final Linux configuration.
 
 These decisions shall be specified in subsequent revisions of this document after architectural analysis and trade-off studies.
@@ -220,7 +222,9 @@ The DMA architecture shall later be evaluated for:
 
 ### 2.11 Main Memory
 
-**Decision:** DDR4 as the initial FPGA-oriented target memory technology, with an abstract memory model used during early simulation.
+**Decision:** DDR3 as the FPGA target memory technology (1 GB SODIMM on the VC707), with an abstract memory model used during early simulation.
+
+*Revised 2026-12-07: previously DDR4. The VC707 board selected in 2.15 provides DDR3.*
 
 The architectural memory interface shall be separated from the physical FPGA memory controller so that processor and subsystem verification can begin before complete FPGA integration.
 
@@ -268,9 +272,11 @@ The accelerator interface shall be designed so that the project can later serve 
 
 ### 2.15 FPGA Target
 
-**Decision:** Begin FPGA implementation with a resource-conscious Zynq-7000-class platform, using a more capable FPGA platform later if the architecture requires additional resources.
+**Decision:** The target board is the AMD VC707 (Virtex-7 XC7VX485T). The Nexys Video (Artix-7 XC7A200T) remains a secondary board for single-core experiments.
 
-The initial FPGA target is intended to provide a practical bring-up and validation environment rather than to represent the final performance target of the architecture.
+*Revised 2026-12-07: previously "a resource-conscious Zynq-7000-class platform". The options, the rationale and the open Vivado licence question are recorded in the [VC707 decision](../decisions/fpga-cible-vc707.md).*
+
+The FPGA target is intended to provide a practical bring-up and validation environment rather than to represent the final performance target of the architecture.
 
 Simulation shall remain the primary environment for early architectural development, while FPGA implementation shall be introduced progressively as subsystem stability increases.
 

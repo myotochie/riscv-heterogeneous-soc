@@ -15,6 +15,39 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-07 — Lot p0-03 : documentation alignée sur l'état réel
+
+Guide de relecture : [p0-03](relecture/p0-03-doc-etat.md).
+
+### Dépôt
+
+| Document | Avant | Après |
+|---|---|---|
+| `README.md` | cible Zynq-7000 et DDR4 ; état arrêté à CF-03 | VC707 et DDR3 ; état à CF-06 |
+| `system-spec-v0.1.md` | Zynq-7000, DDR4, carte non décidée | VC707 et DDR3, révisions datées dans le texte |
+| `PROJECT_PROGRESS.md` | LUI/AUIPC dits absents, PR #3 dite ouverte | limitations relues dans le RTL, PR #3 fusionnée, jalons renvoyés à la feuille de route |
+| `ARCHITECTURE_OVERVIEW.md` | formes W et petites tailles mémoire dites absentes | table ISA complète, 49 formes sur 52 |
+
+Aucun fichier RTL, banc, script ou workflow modifié.
+
+### Preuves
+
+- Inventaire ISA relancé le 2026-12-07 : 11 tests réussis, 49 formes sur 52.
+- Régression complète : laissée à la CI de la PR (dérogation accordée par
+  Donald pour ce lot sans code).
+
+- Détail : [preuves/2026-12-07-doc-etat](verification/preuves/2026-12-07-doc-etat.md).
+
+### Clôture
+
+- Donald a demandé la fusion de la PR #6 dès que sa CI est verte ; fusion
+  déléguée à Claude Code pour cette PR.
+- Deux cases de la phase 0 cochées.
+- Phase 0 restante : `p0-04-vivado`, `p0-05-regression-parallele`, puis la
+  case GCC (ADR le moment venu).
+
+---
+
 ## 2026-12-02 — Lot p0-02 : hygiène GitHub
 
 Guide de relecture : [p0-02](relecture/p0-02-github.md). Commandes lancées par
@@ -56,9 +89,12 @@ PR dont la CI est verte.
 - [preuves/2026-12-02-hygiene-github](verification/preuves/2026-12-02-hygiene-github.md) :
   état avant et après, commandes et sorties.
 
-### Reste à faire
+### Clôture (2026-12-07)
 
-- Constater sur la PR de ce lot qu'elle est bloquée tant que la CI tourne.
+- Blocage de la PR #5 constaté sans CI puis pendant la CI (voir la preuve).
+- CI verte sur `5b8dff8` (run `47904182912`), lot validé par Donald. Fusion
+  faite par Claude Code à sa demande explicite, pour cette PR seulement :
+  commit de fusion `fe3b0dc`.
 - Phase 0 restante : `p0-03-doc-etat`, `p0-04-vivado`,
   `p0-05-regression-parallele`, puis la case GCC (ADR le moment venu).
 

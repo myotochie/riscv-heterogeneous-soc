@@ -24,10 +24,10 @@ d'un PASS Verilator.
 | CF-05.2a : LUI/AUIPC | Fusionné dans main, CI réussie ; 29 suites locales PASS | dfa4ce4 ; CI main 43947114463 |
 | CF-05.2b : huit opérations immédiates | Fusionné dans main ; 30 suites locales PASS | fba48fa |
 | CF-05.2c/d : opérations W et LW/SW | Fusionné dans main ; 32 suites locales PASS | 1723b25 |
-| CF-05.2e : tailles mémoire restantes | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 | 5d8f45e |
-| CF-05 : smoke C freestanding | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 | 9773823 |
-| CF-05 : globales C (préchargement simulation) | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 | a9224af |
-| CF-06 : trace de retraite et modèle séquentiel limité | Publié, PR vers main ouverte ; 36 suites PASS le 2026-12-01 ; CI distante non vérifiée | 2fe7d10 ; [preuve](verification/preuves/2026-12-01-regression-2fe7d10.md) |
+| CF-05.2e : tailles mémoire restantes | Fusionné dans main (PR #3), CI réussie ; 36 suites PASS le 2026-12-01 | 5d8f45e ; fusion 82d1d31 |
+| CF-05 : smoke C freestanding | Fusionné dans main (PR #3), CI réussie ; 36 suites PASS le 2026-12-01 | 9773823 ; fusion 82d1d31 |
+| CF-05 : globales C (préchargement simulation) | Fusionné dans main (PR #3), CI réussie ; 36 suites PASS le 2026-12-01 | a9224af ; fusion 82d1d31 |
+| CF-06 : trace de retraite et modèle séquentiel limité | Fusionné dans main (PR #3), CI réussie ; 36 suites PASS le 2026-12-01 | 2fe7d10 ; fusion 82d1d31 ; [preuve](verification/preuves/2026-12-01-regression-2fe7d10.md) |
 | ABI complète, libc, extension M | Futur ; à évaluer après mesures | Aucun |
 | CF-07 : multicœur et intégrations | Futur | Aucun |
 
@@ -72,16 +72,26 @@ contient les commandes, objectifs, limites et références des résultats réels
 
 ## Limitations et dette technique connues
 
-- Sous-ensemble RV64I incomplet ; pas de M/A/F/D/C, LUI/AUIPC et plusieurs
-  instructions de base manquent. Pas de revendication de conformité entière.
-- CSR partiels ; pas de trap général illegal instruction, pas d'interruptions.
+Mis à jour le 2026-12-07 (lot `p0-03`), d'après le RTL de `main` à `fe3b0dc`.
+
+- RV64I : 49 formes de base sur 52. Il manque `FENCE`, `ECALL` et `EBREAK`.
+  Pas d'extension M/A/F/D/C. Pas de revendication de conformité entière.
+- CSR : seulement `mstatus` (MIE, MPIE, MPP fixé à M), `mtvec` (mode direct),
+  `mepc`, `mcause` et `mtval`. Un CSR inconnu lit zéro et ignore l'écriture,
+  sans trap.
+- Traps : seulement les causes 0 (cible de saut désalignée), 4 et 6 (load et
+  store désalignés), 5 et 7 (load et store hors plage). Une instruction
+  illégale est neutralisée, sans trap. Pas d'interruptions.
 - ROM intégrée ou image HEX externe ; pas de trap architectural de faute fetch.
 - RAM 4 Kio à lecture combinatoire ; pas de bus à latence variable ni MMIO général.
 - Pas de reset général GPR/RAM : initialisation nécessaire aux tests/logiciels.
+- C freestanding seulement : `.data` et `.rodata` sont préchargées par le banc
+  de simulation. Pas de libc ni de chargeur autonome.
 - Deux anciens bancs load-invalid conservés comme historiques et catalogués,
   car leurs attentes de poursuite après faute contredisent les traps précis.
-- Pas de trace architecturale complète, Spike, mesures CPI de référence ou FPGA.
-- La CI de main valide CF-03 sur 1df38f7 ; CF-04 reste local et non publié.
+- La trace de retraite CF-06 est comparée à un petit modèle Python, sur un
+  sous-ensemble d'instructions, sans traps, CSR ni MRET. Pas encore de
+  comparaison avec Spike ou Sail, de mesures CPI de référence ni de FPGA.
 
 ## Git : état initial de la revue CF-03 (historique)
 
@@ -111,17 +121,15 @@ commit final incluant ce déclenchement.
 
 ## Prochains jalons
 
-Mis à jour le 2026-12-01 ; l'historique des interventions est dans
+Mis à jour le 2026-12-07. Les jalons sont désormais suivis dans la
+[feuille de route](FEUILLE_DE_ROUTE.md), seule liste de référence ;
+l'historique des interventions est dans
 [JOURNAL_MODIFICATIONS](JOURNAL_MODIFICATIONS.md).
 
-1. Vérifier la CI distante de la PR `feat/rv64-program-loader` → `main`
-   (CF-05.2e à CF-06), puis la fusionner.
-2. Décider du sort de `stash@{0}` (WIP CSR sur `feat/rv64-machine-csr`).
-3. Proposer le lot ISA suivant à partir des besoins GCC mesurés, avec tests
-   de forwarding, annulation, x0 et limites avant implémentation.
-4. Étendre la comparaison de trace CF-06 aux traps, CSR et MRET, aujourd'hui
-   hors périmètre.
-5. Évaluer un runtime logiciel compatible avant toute décision d'ajouter M.
+1. Finir la phase 0 (hygiène du dépôt).
+2. Phase 1 : RV64I complet et mode machine conforme.
+3. Phase 2, en parallèle : RVFI et co-simulation, qui étendront la trace CF-06
+   aux traps, aux CSR et à MRET.
 
 ## Publication CF-03 : incident de démarrage CI
 

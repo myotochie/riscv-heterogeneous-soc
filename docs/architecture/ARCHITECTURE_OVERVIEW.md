@@ -29,17 +29,21 @@ flowchart LR
 
 ## Sous-ensemble ISA présent
 
+49 des 52 formes de base de RV64I (inventaire relancé le 2026-12-07).
+
 | Famille | Implémentation observée | Limites |
 |---|---|---|
-| Registre-registre | ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, OR, AND | Pas d'extension M, pas de formes W |
-| Immédiate 64 bits | ADDI, SLTI, SLTIU, XORI, ORI, ANDI, SLLI, SRLI, SRAI | Shifts 0–63, préfixes réservés neutralisés ; formes W absentes |
-| Hauts immédiats | LUI, AUIPC | Calcul EX, signe RV64, PC propre ; validation locale CF-05.2a |
-| Données | LD, SD | 64 bits seulement, alignement naturel, pas de byte/half/word |
+| Registre-registre | ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, OR, AND | Pas d'extension M |
+| Immédiate 64 bits | ADDI, SLTI, SLTIU, XORI, ORI, ANDI, SLLI, SRLI, SRAI | Shifts 0–63, préfixes réservés neutralisés |
+| Mots 32 bits (W) | ADDIW, SLLIW, SRLIW, SRAIW, ADDW, SUBW, SLLW, SRLW, SRAW | Résultat 32 bits étendu en signe à 64 bits |
+| Hauts immédiats | LUI, AUIPC | Calcul EX, signe RV64, PC propre |
+| Loads | LB, LBU, LH, LHU, LW, LWU, LD | Alignement naturel exigé, sinon trap |
+| Stores | SB, SH, SW, SD | Alignement naturel exigé, sinon trap |
 | Branches | BEQ, BNE, BLT, BGE, BLTU, BGEU | Résolution EX, pas de prédiction |
 | Sauts | JAL, JALR funct3=000 | CF-03 intégré dans main, CI réussie |
 | CSR | CSRRW/RS/RC et formes immédiates | Ensemble machine limité, contrôles de conformité incomplets |
 | Retour | MRET | Machine-only, pas de changement effectif vers S/U |
-| Autres | NOP = ADDI x0,x0,0 | ECALL, FENCE et reste d'ISA absents |
+| Autres | NOP = ADDI x0,x0,0 | FENCE, ECALL et EBREAK absents (neutralisés, sans trap) |
 
 Cette table n'est pas une déclaration de conformité RV64I. Le compilateur ne
 peut pas déduire ce sous-ensemble personnalisé du seul drapeau -march=rv64i.
@@ -52,16 +56,18 @@ peut pas déduire ce sous-ensemble personnalisé du seul drapeau -march=rv64i.
   CF-04.1/2 ajoutent IMEM_FILE pour une image externe dense de mots 32 bits ;
   contrôles de fichiers et d’adresses en simulation, sans trap de fetch.
   Le paramètre RAW_TEST_PROGRAM conserve la compatibilité des premiers tests.
-- Données : 4 096 octets aux adresses basses, little-endian, LD/SD alignés à 8.
+- Données : 4 096 octets aux adresses basses, little-endian, accès de
+  1, 2, 4 ou 8 octets alignés sur leur taille.
   Lecture combinatoire et écriture au front ; INIT_FILE est un paramètre de
   simulation optionnel. Reset empêche l'écriture, sans effacer toute la RAM.
 - Pas de cache, TLB, MMU, bus externe, interruptions, DMA ou interface MMIO
-  générale dans le top actuel. Chargement HEX d’instructions ajouté localement ; pas de chargement ELF/BIN.
+  générale dans le top actuel. Chargement HEX d’instructions en simulation ; pas
+  de chargement ELF/BIN par le processeur.
 
 ## Contrôle et précision
 
 Les instructions emportent leur PC et leur validité. Les RAW sont résolus par
-EX/MEM, MEM/WB ou le bypass WB/ID du banc. Une dépendance immédiate LD→consommateur
+EX/MEM, MEM/WB ou le bypass WB/ID du banc. Une dépendance immédiate load→consommateur
 insère une bulle. Le stall global et le load-use local ne sont pas synonymes.
 
 Les branches/sauts pris en EX purgent les deux slots plus jeunes. Le lien d'un
@@ -89,29 +95,27 @@ d'autres instructions. Les tops fetch/decode isolés sont eux aussi des niveaux
 de test, pas des alternatives architecturalement équivalentes au processeur.
 
 `mem_wb_valid` observe un slot, pas tous les effets architecturaux au commit.
-Une future trace de référence devra corréler GPR, CSR, stores en MEM, exceptions
-et annulations au lieu d'imprimer chaque instruction qui passe en EX.
+La trace de retraite CF-06 corrèle déjà les écritures GPR et les accès mémoire,
+sur un sous-ensemble limité ([détails](../verification/cf06-retirement-trace.md)).
+Les CSR, les exceptions et MRET restent à couvrir (phase 2 de la
+[feuille de route](../FEUILLE_DE_ROUTE.md)).
 
 ## Évolution et portes de validation
 
-1. **CF-03 clos** : main=1df38f7, CI 43008983835 réussie.
-2. **CF-04** : backend HEX et tests dirigés validés localement (CF-04.1/2),
-   26 suites réussies sous Verilator 5.040.
-   CF-04.3/4 valident localement Binutils, le placement ELF, la conversion
-   contrôlée vers HEX et un programme assembleur. Le CPU continue de lire la
-   ROM ; la conversion ELF est effectuée sur l’hôte. La régression complète
-   passe 27 suites ; aucun RTL n’est modifié par ce second jalon.
-   Voir [contrat et limites](cf04-program-loader.md).
-3. **CF-05.1** : inspection GCC locale validée par 28 suites, matrice 52 formes,
-   48 configurations objets et 144 liens (117 liés non exécutés, 27 refus
-   classés et conservés). Le RTL reste inchangé ; aucun C n’est exécuté.
-   Voir [audit et résultats](cf05-c-toolchain.md). Les lots ISA, ABI/pile,
-   startup et mapping data/BSS restent à valider avant implémentation.
-   CF-05.2a ajoute localement LUI/AUIPC selon le plan approuvé, avec les
-   preuves et limites détaillées dans les documents dédiés.
-4. **CF-06** : référence configurée pour le sous-ensemble applicable, trace de
-   commit correcte, comparaison différentielle puis stimuli aléatoires contraints.
-5. **CF-07** : interface mémoire arbitrable et deux cœurs simples, puis
+Les jalons CF-03 à CF-06 sont fusionnés dans `main`. La suite est planifiée par
+la [feuille de route](../FEUILLE_DE_ROUTE.md).
+
+1. **CF-03, fait** : branches et sauts, défauts de cible
+   ([architecture](cf03-jumps.md)).
+2. **CF-04, fait** : image HEX externe, chaîne assembleur et conversion ELF
+   effectuée sur l’hôte ([contrat et limites](cf04-program-loader.md)).
+3. **CF-05, fait** : inventaire GCC ([audit](cf05-c-toolchain.md)), puis
+   LUI/AUIPC, immédiats, opérations W, toutes les tailles mémoire, et petits
+   programmes C freestanding ([globales C](cf05-c-globals.md)).
+4. **CF-06, fait dans un périmètre limité** : trace de retraite comparée à un
+   petit modèle séquentiel. La référence externe et les stimuli aléatoires
+   relèvent de la phase 2.
+5. **CF-07, futur** : interface mémoire arbitrable et deux cœurs simples, puis
    synchronisation définie et tests inter-cœurs avant trois/quatre cœurs.
 
 Une mémoire partagée sans caches n'a pas besoin de MESI pour être partagée.
@@ -138,7 +142,8 @@ comme B. Le résultat passe par EX/MEM et MEM/WB pour WB et forwarding.
 Aucune source registre ni redirection de contrôle n'est créée. Voir
 [architecture détaillée](cf05-upper-immediates.md) et
 [vérification](../verification/cf05-upper-immediates.md).
-Le startup C et la décision de mapping des initialiseurs .data restent futurs.
+Le startup C et le placement de .data ont été traités ensuite, en simulation :
+voir [globales C](cf05-c-globals.md).
 
 ## CF-05.2b : opérations immédiates
 
@@ -146,7 +151,7 @@ Le décodeur sélectionne les fonctions ALU déjà présentes pour les huit form
 OP-IMM restantes. Le contrôle des shifts utilise instr[31:26] pour préserver
 shamt[5]. Le signe de l'immédiat I est conservé même pour SLTIU et les logiques.
 Aucun changement d'ALU, d'EX ou de registres de pipeline. Le datapath pédagogique
-R/ADDI conserve son contrat par un filtre explicite. La matrice dynamique compte
-31 formes présentes sur 52. Voir [architecture](cf05-immediate-alu.md) et
-[vérification](../verification/cf05-immediate-alu.md). Le lot est validé localement par
-30 suites PASS, 0 FAIL ; aucune CI distante de ce nouveau lot avant publication.
+R/ADDI conserve son contrat par un filtre explicite. À ce jalon, la matrice
+comptait 31 formes présentes sur 52. Voir [architecture](cf05-immediate-alu.md) et
+[vérification](../verification/cf05-immediate-alu.md). Le lot est fusionné dans
+`main` (`fba48fa`).
