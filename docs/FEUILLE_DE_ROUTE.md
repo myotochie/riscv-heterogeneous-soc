@@ -61,9 +61,10 @@ franchie que lorsque sa preuve est consignée dans `docs/verification/preuves/`.
 - [x] Choisir la **carte FPGA cible** : **AMD VC707**, Virtex-7 XC7VX485T
       (~303 600 LUT, 1 Go DDR3), décidé le 2026-12-02. Voir
       [la décision](decisions/fpga-cible-vc707.md).
-- [ ] Confirmer que le Vivado installé va jusqu'au bitstream pour la carte de
-      travail monocœur, la **Nexys Video** (XC7A200T). La vérification du
-      XC7VX485T est reportée en phase 7 : voir
+- [x] Confirmer que le Vivado installé va jusqu'au bitstream pour la carte de
+      travail monocœur, la **Nexys Video** (XC7A200T) (2026-12-07, lot `p0-04`,
+      [preuve](verification/preuves/2026-12-07-vivado-composants.md)). La
+      vérification du XC7VX485T est reportée en phase 7 : voir
       [la décision](decisions/fpga-monocoeur-nexys-video.md).
 - [x] Mettre à jour la spécification v0.1 et le README, qui visaient encore
       une plateforme Zynq-7000 (2026-12-07, lot `p0-03`, même preuve).

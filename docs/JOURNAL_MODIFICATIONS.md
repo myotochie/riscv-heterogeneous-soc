@@ -41,9 +41,10 @@ Aucun fichier RTL, banc, script de test ou workflow modifié.
 - [preuves/2026-12-07-vivado-composants](verification/preuves/2026-12-07-vivado-composants.md) :
   Nexys Video PASS jusqu'au bitstream, VC707 absente de l'installation.
 
-### Reste à faire
+### Clôture
 
-- Relecture et validation par Donald, puis case de la phase 0 cochée.
+- Lot validé par Donald, case de la phase 0 cochée. Fusion de la PR #7 déléguée
+  à Claude Code, une fois la CI verte.
 - Phase 0 restante : `p0-05-regression-parallele`, puis la case GCC.
 
 ---
