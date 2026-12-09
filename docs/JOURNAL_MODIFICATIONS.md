@@ -36,9 +36,13 @@ Aucun fichier RTL, banc ou workflow modifié ; la CI reste en séquentiel.
   36/36 PASS quatre fois ; 46 min 15 s en séquentiel, 21 min 40 s avec
   `JOBS=4` sur le PC de Donald.
 
+### Clôture
+
+- Lot validé par Donald, case de la phase 0 cochée. Fusion de la PR #8 déléguée
+  à Claude Code, une fois la CI verte.
+
 ### Reste à faire
 
-- Relecture et validation par Donald, puis case de la phase 0 cochée.
 - Lot CI séparé : `JOBS=4` et cache de Verilator.
 - Dernière case de la phase 0 : mise à jour de GCC (ADR).
 
