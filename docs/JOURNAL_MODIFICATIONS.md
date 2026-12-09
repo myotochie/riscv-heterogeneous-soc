@@ -15,6 +15,35 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-09 — Lot p0-05 : régression parallèle
+
+Guide de relecture : [p0-05](relecture/p0-05-regression-parallele.md).
+
+### Dépôt
+
+- `scripts/run_full_regression.sh` : suites lancées par `xargs -P "$JOBS"`,
+  `JOBS=1` par défaut ; verdict par fichier, seul un PASS explicite compte.
+- Nouveau test `scripts/test_regression_launcher.sh` (17 contrôles), hors de
+  la régression.
+- Décision : [regression-parallele](decisions/regression-parallele.md).
+- README : variable `JOBS`.
+
+Aucun fichier RTL, banc ou workflow modifié ; la CI reste en séquentiel.
+
+### Preuves
+
+- [preuves/2026-12-09-regression-parallele](verification/preuves/2026-12-09-regression-parallele.md) :
+  36/36 PASS quatre fois ; 46 min 15 s en séquentiel, 21 min 40 s avec
+  `JOBS=4` sur le PC de Donald.
+
+### Reste à faire
+
+- Relecture et validation par Donald, puis case de la phase 0 cochée.
+- Lot CI séparé : `JOBS=4` et cache de Verilator.
+- Dernière case de la phase 0 : mise à jour de GCC (ADR).
+
+---
+
 ## 2026-12-07 — Lot p0-04 : Vivado et carte de travail monocœur
 
 Guide de relecture : [p0-04](relecture/p0-04-vivado.md).
@@ -44,7 +73,8 @@ Aucun fichier RTL, banc, script de test ou workflow modifié.
 ### Clôture
 
 - Lot validé par Donald, case de la phase 0 cochée. Fusion de la PR #7 déléguée
-  à Claude Code, une fois la CI verte.
+  à Claude Code : CI verte sur `6f3037c` (run `47921590049`), commit de
+  fusion `8b50bad`.
 - Phase 0 restante : `p0-05-regression-parallele`, puis la case GCC.
 
 ---

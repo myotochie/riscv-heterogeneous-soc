@@ -180,7 +180,9 @@ VERILATOR=/path/to/verilator-5.040/bin/verilator \
 The runner copies tracked and new non-ignored sources into a clean temporary
 snapshot, generates required memory fixtures, runs all active suites, and
 records tool versions, source SHA256 hashes, logs and a PASS/FAIL summary.
-It returns failure if any suite fails. Two obsolete load-invalid benches are
+It returns failure if any suite fails. Set `JOBS=4` to run four suites at a
+time (sequential by default); the [decision](docs/decisions/regression-parallele.md)
+records the measured gain. Two obsolete load-invalid benches are
 catalogued as [historical](verification/historical/README.md), not counted as
 passing tests. The CSR unit bench is active again.
 
