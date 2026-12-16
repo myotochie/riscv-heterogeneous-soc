@@ -15,6 +15,41 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-16 — Lot p0-06 : clôture de la phase 0 (branches, journal)
+
+Guide de relecture : [p0-06](relecture/p0-06-cloture.md).
+
+### Dépôt
+
+- Journal : les « Reste à faire » des entrées du 2026-12-01 au 2026-12-02 qui
+  étaient réalisés sont barrés, avec la date et le lot (`~~…~~`, convention
+  déjà en usage). Aucune autre ligne des anciennes entrées n'est modifiée.
+- Branches `lot/p0-02-github`, `lot/p0-03-doc-etat`, `lot/p0-04-vivado` et
+  `lot/p0-05-regression-parallele` : toutes fusionnées (PR #5 à #8, aucun commit
+  absent de `origin/main`). Suppression locale et distante préparée ; exécutée
+  par Donald (voir le guide de relecture).
+
+Aucun fichier RTL, banc, script ou workflow modifié.
+
+### Environnement local
+
+- Constaté le 2026-12-16 : l'agent SSH ne tourne pas dans le shell de Claude
+  Code (`SSH_AUTH_SOCK` vide), la clé `~/.ssh/id_ed25519` n'y est donc pas
+  utilisable. Les push restent faits par Donald.
+
+### Preuves
+
+- [preuves/2026-12-16-cloture-branches](verification/preuves/2026-12-16-cloture-branches.md) :
+  branches supprimées par Donald, il ne reste que `main` et `lot/p0-06-cloture`
+  (contrôlé aussi par l'API GitHub).
+
+### Reste à faire
+
+- Supprimer `lot/p0-06-cloture` après fusion de sa PR.
+- Dernière case de la phase 0 : mise à jour de GCC (lot p0-07, ADR).
+
+---
+
 ## 2026-12-09 — Lot p0-05 : régression parallèle
 
 Guide de relecture : [p0-05](relecture/p0-05-regression-parallele.md).
@@ -226,8 +261,11 @@ versionné). Guide de relecture : [p0-01](relecture/p0-01-docs-branche.md).
 
 ### Reste à faire
 
-- Confirmer que la licence Vivado couvre le XC7VX485T.
-- Mettre à jour la spécification v0.1 et le README (cible Zynq-7000).
+- ~~Confirmer que la licence Vivado couvre le XC7VX485T.~~ Reporté en phase 7
+  le 2026-12-07 (lot p0-04) : échec avec Vivado 2023.1, voir
+  [la décision](decisions/fpga-monocoeur-nexys-video.md).
+- ~~Mettre à jour la spécification v0.1 et le README (cible Zynq-7000).~~ Fait
+  le 2026-12-07 (lot p0-03).
 
 ---
 
@@ -302,10 +340,13 @@ un stash ne dépend pas de l'existence de sa branche d'origine.
 
 ### Reste à faire
 
-- PR #1 (`feat/rv64-memory-validation`) : vérifier si son correctif est encore
-  utile sur `main` actuel, puis la fusionner ou la fermer.
-- Décider du sort de `stash@{0}`.
-- Envisager une protection de `main` (CI obligatoire avant fusion).
+- ~~PR #1 (`feat/rv64-memory-validation`) : vérifier si son correctif est encore
+  utile sur `main` actuel, puis la fusionner ou la fermer.~~ Fermée le
+  2026-12-02 (lot p0-02).
+- ~~Décider du sort de `stash@{0}`.~~ Supprimé le 2026-12-02 après sauvegarde
+  du patch (lot p0-02).
+- ~~Envisager une protection de `main` (CI obligatoire avant fusion).~~ Fait le
+  2026-12-02, PR obligatoire depuis le 2026-12-07 (lot p0-02).
 
 ---
 
@@ -369,7 +410,8 @@ modifié pendant cette intervention.
 ### Reste à faire
 
 - ~~Vérifier la CI distante de la PR, puis la fusionner.~~ Fait le 2026-12-02.
-- Décider du sort de `stash@{0}` (WIP CSR sur `feat/rv64-machine-csr`).
+- ~~Décider du sort de `stash@{0}` (WIP CSR sur `feat/rv64-machine-csr`).~~
+  Supprimé le 2026-12-02 après sauvegarde du patch (lot p0-02).
 - ~~Après fusion de la PR : remettre `main` local à jour.~~ Fait le 2026-12-02.
-- Optionnel : installer `gh` (`sudo apt install gh`, puis `gh auth login`)
-  pour que les PR puissent être créées depuis le terminal.
+- ~~Optionnel : installer `gh` (`sudo apt install gh`, puis `gh auth login`)
+  pour que les PR puissent être créées depuis le terminal.~~ Fait le 2026-12-02.
