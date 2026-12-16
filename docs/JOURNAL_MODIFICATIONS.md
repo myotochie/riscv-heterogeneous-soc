@@ -37,9 +37,15 @@ Aucun fichier RTL, banc, script ou workflow modifié.
   Code (`SSH_AUTH_SOCK` vide), la clé `~/.ssh/id_ed25519` n'y est donc pas
   utilisable. Les push restent faits par Donald.
 
+### Preuves
+
+- [preuves/2026-12-16-cloture-branches](verification/preuves/2026-12-16-cloture-branches.md) :
+  branches supprimées par Donald, il ne reste que `main` et `lot/p0-06-cloture`
+  (contrôlé aussi par l'API GitHub).
+
 ### Reste à faire
 
-- Après exécution des commandes : preuve de l'état des branches.
+- Supprimer `lot/p0-06-cloture` après fusion de sa PR.
 - Dernière case de la phase 0 : mise à jour de GCC (lot p0-07, ADR).
 
 ---
