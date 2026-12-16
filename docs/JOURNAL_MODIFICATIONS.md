@@ -42,6 +42,12 @@ Guide de relecture : [p0-07](relecture/p0-07-gcc.md).
   GCC 10 36/36 PASS ; GCC 16 35/36, seul échec `tb_elf_to_hex.py`, dû au
   segment `RISCV_ATTRIBUTES` placé en premier par Binutils 2.47.
 
+### Clôture
+
+- Lot validé par Donald le 2026-12-16 : décision passée en « accepté »,
+  dernière case de la phase 0 cochée. La phase 0 est franchie quand la PR de
+  ce lot est fusionnée et la branche `lot/p0-06-cloture` supprimée.
+
 ### Reste à faire
 
 - Lot du changement effectif de chaîne (au plus tard en phase 3) : CI, guide

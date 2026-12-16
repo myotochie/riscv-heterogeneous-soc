@@ -2,7 +2,7 @@
 
 - Date : 2026-12-16
 - Lot : p0-07-gcc
-- Statut : proposé
+- Statut : accepté (par Donald, 2026-12-16)
 
 ## Problème
 
