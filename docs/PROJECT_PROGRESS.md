@@ -126,7 +126,8 @@ Mis à jour le 2026-12-07. Les jalons sont désormais suivis dans la
 l'historique des interventions est dans
 [JOURNAL_MODIFICATIONS](JOURNAL_MODIFICATIONS.md).
 
-1. Finir la phase 0 (hygiène du dépôt).
+1. ~~Finir la phase 0 (hygiène du dépôt).~~ Toutes les cases cochées le
+   2026-12-16 (lot p0-07).
 2. Phase 1 : RV64I complet et mode machine conforme.
 3. Phase 2, en parallèle : RVFI et co-simulation, qui étendront la trace CF-06
    aux traps, aux CSR et à MRET.

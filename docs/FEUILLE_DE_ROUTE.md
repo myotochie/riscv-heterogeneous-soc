@@ -68,8 +68,12 @@ franchie que lorsque sa preuve est consignée dans `docs/verification/preuves/`.
       [la décision](decisions/fpga-monocoeur-nexys-video.md).
 - [x] Mettre à jour la spécification v0.1 et le README, qui visaient encore
       une plateforme Zynq-7000 (2026-12-07, lot `p0-03`, même preuve).
-- [ ] Prévoir la mise à jour de la chaîne GCC 10.2 / Binutils 2.35 : elle ne
+- [x] Prévoir la mise à jour de la chaîne GCC 10.2 / Binutils 2.35 : elle ne
       connaît pas les extensions récentes (Zicond, Zfa, V crypto, RVA23).
+      Chaîne choisie et mesurée : GCC 16.1 / Binutils 2.47, 35/36 suites
+      (2026-12-16, lot `p0-07`, [décision](decisions/chaine-gcc.md),
+      [preuve](verification/preuves/2026-12-16-essai-gcc16.md)). Le
+      changement effectif est un lot à ouvrir au plus tard en phase 3.
 
 **Critère de sortie :** `main` protégée, aucune branche ni stash en suspens,
 Vivado confirmé pour la Nexys Video.

@@ -15,6 +15,48 @@ Chaque entrée distingue :
 
 ---
 
+## 2026-12-16 — Lot p0-07 : choix et mesure d'une chaîne GCC récente
+
+Guide de relecture : [p0-07](relecture/p0-07-gcc.md).
+
+### Dépôt
+
+- Décision (statut « proposé ») : [chaine-gcc](decisions/chaine-gcc.md),
+  archive précompilée `riscv-collab/riscv-gnu-toolchain` `2026.12.08`
+  (GCC 16.1.0, Binutils 2.47), options B et « mesurer seulement » validées par
+  Donald à l'étape A.
+- Aucun fichier RTL, banc, script ou workflow modifié : la chaîne utilisée par
+  le projet et la CI reste GCC 10.2 / Binutils 2.35.
+
+### Environnement local
+
+- Chaîne extraite dans `.tools/riscv-collab-2026.12.08/` (ignoré par Git,
+  2,5 Go).
+- Constaté : `origin/main` avait disparu des références locales après le
+  `git fetch --prune` du lot p0-06 ; `main` mis à jour depuis GitHub en HTTPS
+  (`FETCH_HEAD`), sans réécriture.
+
+### Preuves
+
+- [preuves/2026-12-16-essai-gcc16](verification/preuves/2026-12-16-essai-gcc16.md) :
+  GCC 10 36/36 PASS ; GCC 16 35/36, seul échec `tb_elf_to_hex.py`, dû au
+  segment `RISCV_ATTRIBUTES` placé en premier par Binutils 2.47.
+
+### Clôture
+
+- Lot validé par Donald le 2026-12-16 : décision passée en « accepté »,
+  dernière case de la phase 0 cochée. La phase 0 est franchie quand la PR de
+  ce lot est fusionnée et la branche `lot/p0-06-cloture` supprimée.
+
+### Reste à faire
+
+- Lot du changement effectif de chaîne (au plus tard en phase 3) : CI, guide
+  de reconstruction, et correction de `tb_elf_to_hex.py` avec accord de Donald.
+- Phase 4 : chaîne multilib ou libc compilée pour le cœur (l'archive n'a que
+  `rv64gc`/`lp64d`).
+
+---
+
 ## 2026-12-16 — Lot p0-06 : clôture de la phase 0 (branches, journal)
 
 Guide de relecture : [p0-06](relecture/p0-06-cloture.md).
